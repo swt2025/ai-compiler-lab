@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从三维输入到门控输出 · PyTorch 实作</title>
+<style>
+:root{color-scheme:light;--ink:#192e32;--muted:#496066;--teal:#006459;--line:#ccd9d4;--paper:#fffefa}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif;background:#f3f5ef;color:var(--ink)}
+main{max-width:860px;margin:auto;padding:38px 24px 76px}
+header,article,aside,footer{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:16px 0}
+header{border-top:6px solid var(--teal)}
+h1,h2,h3{line-height:1.35;margin:0 0 12px}h1{font-size:clamp(25px,5vw,40px)}
+h2{font-size:23px}h3{font-size:19px}p{margin:8px 0}ol{padding-left:1.65em}a{color:var(--teal);text-underline-offset:.2em}
+.meta,.rubric,.clock,.description{color:var(--muted);font-size:14px}.meta{font-weight:700;margin:0 0 8px}
+.lesson{background:#e9f3ee}.lesson p:last-child{margin-bottom:0}
+pre,code,textarea{font-family:ui-monospace,Consolas,monospace}
+code{font-size:.95em;background:#eff2ed;border-radius:3px;padding:0 3px}
+pre{white-space:pre-wrap;background:#edf1ed;padding:12px;border-radius:6px;line-height:1.5}
+textarea{width:100%;min-height:140px;resize:vertical;display:block;padding:10px;border:1px solid #839892;border-radius:6px;color:var(--ink);background:white;font-size:15px;line-height:1.55}
+textarea:read-only{background:#f5f6f3}label{font-weight:650;display:block;margin:12px 0 4px}
+button{border:1px solid var(--teal);border-radius:6px;background:var(--teal);color:white;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.secondary{color:var(--teal);background:transparent}button:disabled{opacity:.6;cursor:default}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #a95b00;outline-offset:2px}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.clock{font-variant-numeric:tabular-nums}.late{color:#943a17}
+@media(max-width:500px){main{padding:12px 10px 36px}header,article,aside,footer{padding:16px}}
+@media print{body,main{background:white}main{padding:0;max-width:none}button,footer .description{display:none}header,article,aside,footer{border:0;border-radius:0}textarea{border:0}}
+.study-times{display:flex;flex-wrap:wrap;gap:8px 24px}.study-times label{margin-top:4px}.study-times input{width:6em;font:inherit;padding:5px;border:1px solid #839892;border-radius:5px}.rubric{border-left:3px solid var(--teal);padding-left:9px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>从三维输入到门控输出</h1>
+<p>给每个 token 的特征做两次线性投影，再核对一个输出值是怎样算出来的。准备好装有 PyTorch 的 Python 环境；整节课用 CPU 即可。</p>
+<p><strong>120 分钟 · 3 题 · 独立计分 100 分</strong></p>
+<p>先学三维索引并做第 1 题（30 分钟），再学线性投影并做第 2 题（40 分钟）。休息 10 分钟后，学习独立参考计算并做第 3 题（35 分钟），最后留 5 分钟整理实测输出并导出交卷。</p>
+<p class="description">每组先运行示例，再点“开始本题”。每题计时可暂停，切换题目自动暂停前一题，直接关闭页面会继续计时。答题共 68 分钟，超时只作反馈。学习、环境配置与题目计时分别记录。需要暂停配置环境时，先暂停本题。</p>
+<p class="description">答案及用时自动保存在当前浏览器。换设备时导出可续写草稿，完成后把只读交卷 HTML 回传。</p>
+<noscript>请启用 JavaScript 以使用计时、答题和导出。</noscript>
+</header>
+<aside class="lesson"><h2>A · 找到一个 token 的特征</h2>
+<p>0–12 分钟学习。把输入想成 <code>[B,T,H]</code> 的三维表。<code>B</code> 是批次中序列的条数，<code>T</code> 是每条序列的位置数，<code>H</code> 是每个位置的特征数。<code>x[b,t]</code> 用两个整数固定序列和位置，留下该 token 的特征向量。切片 <code>t:t+1</code> 可以保留长度为 1 的位置轴。以下下标从 0 开始。</p>
+<pre>import torch
+
+demo = torch.arange(12).reshape(2, 2, 3)
+print(demo[0, 1], demo[0, 1].shape)
+print(demo[0, 1:2], demo[0, 1:2].shape)</pre>
+<p>观察两行打印的数值和形状，指出位置轴出现在什么地方。<a href="https://docs.pytorch.org/docs/stable/generated/torch.reshape.html">PyTorch · reshape</a></p></aside>
+<article id="q1" data-minutes="18"><p class="meta">第 1 题 · 25 分 · 18 分钟</p><h3>预测并取出一个 token</h3>
+<p>12–30 分钟作答。构造下面的 CPU FP32 输入，后两题沿用同一份数据。</p>
+<pre>import torch
+
+X = (torch.arange(24, dtype=torch.float32).reshape(2, 3, 4) - 10) / 4</pre>
+<ol><li>写出本题的 B、T、H 和三个轴在这份输入中各代表什么。</li><li>运行前，写下 <code>X[1,1]</code> 的四个值与形状，并预测 <code>X[1,1:2]</code> 的形状。</li><li>用代码打印并核对两种取法的形状和内容。解释四个特征值出现在同一 token 的依据。</li></ol>
+<p class="rubric">三轴及含义 6 分，运行前的数值与形状预测 8 分，索引代码和实测输出 8 分，对应关系解释 3 分。</p>
+<div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div>
+<label for="a1">轴的含义、运行前预测、代码与实际输出</label><textarea id="a1" readonly spellcheck="false"></textarea></article>
+<aside class="lesson"><h2>B · 两个投影共用输入</h2>
+<p>30–45 分钟学习。无偏置线性层的权重形状是 <code>[输出特征数, 输入特征数]</code>。每一行权重与一个 token 的输入向量做点积，产生一个输出特征。<code>F.linear(x, w)</code> 把同一组权重用于所有 token，保留输入的前导维度。把下面的两个输出分别对应到权重的两行。</p>
+<pre>import torch
+import torch.nn.functional as F
+
+v = torch.tensor([[[2., -1., 3.]]])
+w = torch.tensor([[1., 0., -1.], [0., 2., 1.]])
+print(F.linear(v, w), F.linear(v, w).shape)</pre>
+<p>门控层使用两组权重。从同一输入得到 gate 和 up 后，计算 <code>SiLU(gate) × up</code>，其中 SiLU 逐元素计算 <code>s / (1 + exp(-s))</code>。<a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.linear.html">PyTorch · linear</a> · <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.silu.html">SiLU</a></p></aside>
+<article id="q2" data-minutes="25"><p class="meta">第 2 题 · 40 分 · 25 分钟</p><h3>从输入生成 gate 和 up</h3>
+<p>45–70 分钟作答。使用第 1 题的 X 和下列两组固定权重，用 CPU FP32 完成两次无偏置投影，把每个 token 的 4 个特征映射成 6 个。</p>
+<pre>k = torch.arange(24, dtype=torch.float32).reshape(6, 4)
+Wg = ((k % 7) - 3) / 4
+Wu = (((3 * k + 2) % 11) - 5) / 5</pre>
+<ol><li>先写出 X、Wg、Wu、gate、up 和门控输出 Y 的形状预测。</li><li>用 <code>F.linear</code> 分别计算 gate 和 up。写出门控计算，打印 X 的设备和精度、六个张量的实际形状，以及 <code>Y[1,1]</code> 的六个值。</li><li>若序列长度 T 从 3 改成 5，两组权重中哪些维度需要修改？如果输入特征 H 改为 5，又需要改哪里？说明理由。</li></ol>
+<p class="rubric">输入、权重及输出的形状预测 8 分，两组正确的投影 10 分，门控计算 8 分，设备、精度、形状及向量实测 8 分，T 和 H 的分析 6 分。</p>
+<div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div>
+<label for="a2">形状预测、完整实现、实际输出与推理</label><textarea id="a2" readonly spellcheck="false"></textarea></article>
+<aside class="lesson"><h2>C · 从一个 token 独立核对整批结果</h2>
+<p>70–80 分钟休息，80–90 分钟学习。给定一个 token，用原始特征与某一行权重逐项相乘再求和，可以得到一个输出坐标。逐行重复可重建整个输出向量。对照两个向量时先逐元素作差、取绝对值，再取最大值。</p>
+<pre>import torch
+
+x = [0.5, -2.0]
+w = [3.0, 0.25]
+dot = sum(a * b for a, b in zip(x, w))
+actual = torch.tensor([dot, -1.001])
+reference = torch.tensor([1., -1.])
+print("最大绝对误差", (actual - reference).abs().max().item())
+torch.testing.assert_close(actual, reference, rtol=0, atol=0.002)
+print("断言通过")</pre>
+<p>断言通过后再打印成功消息。用数值接近的量比较计算路径时，可结合绝对和相对容差。<a href="https://docs.pytorch.org/docs/stable/testing.html#torch.testing.assert_close">PyTorch · assert_close</a></p></aside>
+<article id="q3" data-minutes="25"><p class="meta">第 3 题 · 35 分 · 25 分钟</p><h3>验证一条可追溯的计算</h3>
+<p>90–115 分钟作答。取第 1 题的 <code>X[1,1]</code> 和第 2 题的两组权重，建立一条独立于批量实现的参考路径。</p>
+<ol><li>由原始四个特征与权重行做显式点积，为 6 个输出通道分别算出 gate 和 up。用标量公式和 <code>math.exp</code> 算出参考向量。参考路径只读取 X、Wg、Wu，可用 Python 循环。</li><li>选通道 <code>j=2</code>，列出两组点积的乘数、两项点积结果和得到的门控值，打印整批路径对应的 <code>Y[1,1,2]</code>。</li><li>用你自己的话给出 6 个通道上的最大绝对误差定义。将参考向量转为与 Y 相同的 dtype，用 <code>rtol=1e-5</code>、<code>atol=1e-6</code> 比较它与 <code>Y[1,1]</code>。粘贴代码及实际终端输出，包含参考向量、最大绝对误差和断言结果。若遇到阻塞，保留报错及已跑通的部分。</li></ol>
+<p class="rubric">从原始输入独立重建 6 个通道 12 分，通道 2 的中间计算与批量坐标核对 9 分，最大绝对误差定义与计算 6 分，向量断言、容差及真实运行记录 8 分。</p>
+<div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div>
+<label for="a3">独立参考实现、中间计算、误差、断言和实际输出</label><textarea id="a3" readonly spellcheck="false"></textarea></article>
+<footer>
+<h2>保存与交卷</h2>
+<p>115–120 分钟核查三题答案，填入实际学习和配置用时，再导出交卷副本。休息另计。</p>
+<div class="study-times">
+<label for="study-minutes">学习（分钟） <input id="study-minutes" type="number" min="0" step="1" placeholder="0"></label>
+<label for="setup-minutes">配置（分钟） <input id="setup-minutes" type="number" min="0" step="1" placeholder="0"></label>
+</div>
+<p id="summary">已填写 0 / 3 题 · 答题用时 00:00</p>
+<div class="controls"><button type="button" class="secondary" id="draft">导出可续写草稿</button><button type="button" id="submit">导出交卷 HTML</button></div>
+<p id="message" role="status" class="description"></p>
+</footer>
+</main>
+<script type="application/json" id="sheet-data">null</script>
+<script>
+"use strict";
+(() => {
+  const storageKey = "ai-compiler-lab:token-projection:v1";
+  const questions = Array.from(document.querySelectorAll("article[data-minutes]"));
+  const limits = questions.map(q => Number(q.dataset.minutes) * 60000);
+  const fields = questions.map(q => q.querySelector("textarea"));
+  const buttons = questions.map(q => q.querySelector("button"));
+  const clocks = questions.map(q => q.querySelector(".clock"));
+  const summary = document.getElementById("summary");
+  const message = document.getElementById("message");
+  const minuteFields = ["study-minutes", "setup-minutes"].map(id => document.getElementById(id));
+  const empty = () => ({
+    kind: "draft", id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+    extraMinutes: ["", ""], updated: Date.now(), active: -1, startedAt: 0,
+    times: questions.map(() => 0), answers: questions.map(() => "")
+  });
+  function parse(text) {
+    try {
+      const s = JSON.parse(text);
+      if (!s || !["draft","submission"].includes(s.kind) || typeof s.id !== "string") return null;
+      if (!Number.isFinite(s.updated) || !Number.isInteger(s.active) || s.active < -1 || s.active >= questions.length || !Number.isFinite(s.startedAt)) return null;
+      if (!Array.isArray(s.times) || s.times.length !== questions.length || !s.times.every(t => Number.isFinite(t) && t >= 0)) return null;
+      if (!Array.isArray(s.answers) || s.answers.length !== questions.length || !s.answers.every(a => typeof a === "string")) return null;
+      if (!Array.isArray(s.extraMinutes) || s.extraMinutes.length !== 2 || !s.extraMinutes.every(m => typeof m === 'string' && /^\d*$/.test(m))) return null;
+      return s;
+    } catch { return null; }
+  }
+  const embedded = parse(document.getElementById("sheet-data").textContent);
+  let saved = null;
+  let canStore = true;
+  try { saved = parse(localStorage.getItem(storageKey)); } catch { canStore = false; }
+  const savedIsNewer = saved && saved.kind === "draft" && (!embedded || (saved.id === embedded.id && saved.updated > embedded.updated));
+  const state = embedded?.kind === "submission" ? embedded : (savedIsNewer ? saved : embedded || empty());
+  const submitted = state.kind === "submission";
+  minuteFields.forEach((field, i) => {
+    field.value = state.extraMinutes[i];
+    field.readOnly = submitted;
+    field.addEventListener("input", () => {
+      if (submitted || !field.checkValidity()) return;
+      state.extraMinutes[i] = field.value === "" ? "" : String(Number(field.value));
+      storeDraft();
+    });
+  });
+  const pad = n => String(n).padStart(2, "0");
+  function duration(ms) {
+    const sec = Math.floor(ms / 1000);
+    return pad(Math.floor(sec / 60)) + ":" + pad(sec % 60);
+  }
+  function elapsed(i, now) {
+    return state.times[i] + (state.active === i ? Math.max(0, now - state.startedAt) : 0);
+  }
+  function pause(now) {
+    if (state.active >= 0) state.times[state.active] = elapsed(state.active, now);
+    state.active = -1;
+    state.startedAt = 0;
+  }
+  function storeDraft() {
+    state.updated = Date.now();
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      canStore = true;
+    } catch { canStore = false; }
+    message.textContent = canStore ? "草稿已保存在本浏览器。换设备前可导出草稿。" : "浏览器暂时无法保存草稿，请使用“导出可续写草稿”备份。";
+  }
+  function render() {
+    const now = Date.now();
+    let sum = 0;
+    let filled = 0;
+    questions.forEach((q, i) => {
+      const ms = elapsed(i, now);
+      sum += ms;
+      if (state.answers[i].trim()) filled++;
+      fields[i].readOnly = submitted || state.active !== i;
+      buttons[i].hidden = submitted;
+      buttons[i].textContent = state.active === i ? "暂停本题" : state.times[i] ? "继续本题" : "开始本题";
+      const late = ms > limits[i];
+      clocks[i].textContent = "用时 " + duration(ms) + (late ? " · 超时 " + duration(ms - limits[i]) : " · 剩余 " + duration(limits[i] - ms));
+      clocks[i].classList.toggle("late", late);
+    });
+    summary.textContent = (submitted ? "交卷记录 · " : "") + "已填写 " + filled + " / " + questions.length + " 题 · 答题用时 " + duration(sum);
+    if (submitted) summary.textContent += " · 提交时间 " + new Date(state.updated).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false }) + "（东八区）";
+  }
+  questions.forEach((q, i) => {
+    fields[i].value = state.answers[i];
+    buttons[i].addEventListener("click", () => {
+      if (submitted) return;
+      const now = Date.now();
+      const switching = state.active !== i;
+      pause(now);
+      if (switching) { state.active = i; state.startedAt = now; }
+      storeDraft();
+      render();
+      if (switching) fields[i].focus();
+    });
+    fields[i].addEventListener("input", () => {
+      if (submitted || state.active !== i) return;
+      state.answers[i] = fields[i].value;
+      storeDraft();
+      render();
+    });
+  });
+  function exportFile(kind) {
+    if (submitted) return;
+    pause(Date.now());
+    storeDraft();
+    render();
+    for (const field of minuteFields) if (!field.reportValidity()) return;
+    const copy = { ...state, kind };
+    const root = document.documentElement.cloneNode(true);
+    root.querySelector("#sheet-data").textContent = JSON.stringify(copy)
+      .replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
+    root.querySelectorAll(".study-times input").forEach((field, i) => {
+      field.setAttribute("value", state.extraMinutes[i]);
+    });
+    root.querySelectorAll("textarea").forEach((field, i) => {
+      field.textContent = state.answers[i];
+      field.readOnly = true;
+    });
+    const blob = new Blob(["<!doctype html>\n", root.outerHTML], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "三维输入与门控投影-" + (kind === "submission" ? "交卷" : "草稿") + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    message.textContent = kind === "submission" ? "已生成只读交卷文件。请把下载的 HTML 发给导师批改。" : "已生成可续写草稿，重新打开可继续答题。";
+  }
+  document.getElementById("draft").addEventListener("click", () => exportFile("draft"));
+  document.getElementById("submit").addEventListener("click", () => exportFile("submission"));
+  if (submitted) {
+    document.getElementById("draft").hidden = true;
+    document.getElementById("submit").hidden = true;
+    message.textContent = "这是一份只读交卷记录，可直接交给导师批改。";
+  } else if (!canStore) {
+    message.textContent = "本浏览器未开放草稿存储，请使用导出草稿备份。";
+  } else if (savedIsNewer || embedded) {
+    message.textContent = "已恢复草稿。";
+  }
+  render();
+  if (!submitted) setInterval(render, 1000);
+})();
+</script>
+</body>
+</html>
