@@ -34,9 +34,9 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #a
 <header>
 <p class="meta">2026-12-10 · PyTorch 日练</p>
 <h1>保存并重放一份 PyTorch 门控样本</h1>
-<p>以后替换模型中的一个算子时，要让不同实现吃到同一份输入，并与同一份参考输出比较。今天先用小张量练一遍：生成一份参考、把它保存下来，在另一个 Python 进程中重放，再用它定位一个错误。</p>
+<p>以后替换模型中的一个算子时，可以用固定输入和参考输出验证新实现。今天分三个独立场景练习：核对一个 token 的数值、在新进程中复算、定位一个错误坐标。</p>
 <p><strong>3 题 · 100 分 · 建议答题 55 分钟</strong></p>
-<p>13:30 起完成 A、B，19:00 起完成 C。三题使用本页给定的数据，CPU 即可。准备一个支持 <code>torch.load(..., weights_only=True)</code> 的 PyTorch 环境，以及一个可写的练习文件夹。</p>
+<p>建议 13:30 起做 A、B，19:00 起做 C。三题可任选顺序，每题的起始代码都可以直接放进空白脚本。CPU 即可完成。</p>
 <p class="description">每组先运行小例子，再点“开始本题”。切换题目会暂停上一题，离开前请主动暂停。学习和环境配置时间另记，超时不扣分。把关键代码和真实终端输出填入答题区；运行受阻时贴出报错。完成后导出已答 HTML，保留自己的 .pt 文件供本地复跑。</p>
 <noscript>请启用 JavaScript 以使用计时、答题和导出。</noscript>
 </header>
@@ -51,14 +51,14 @@ print(v[0, 1].shape, v[0:1, 1:2].shape)
 print(a[0, 1, 0].item())</pre>
 <p>SiLU 的标量公式是 <code>x × sigmoid(x)</code>，可以用它独立核对某一处激活值。<a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.silu.html">PyTorch · SiLU</a></p></aside>
 <article id="q1" data-minutes="12"><p class="meta">第 1 题 · 25 分 · 建议 12 分钟</p><h3>生成参考输出，核对一个 token</h3>
-<p>三题共用以下输入定义。轴的顺序为批次、序列位置、特征，下标从 0 开始。</p>
+<p>在空白脚本中运行以下代码，得到本题的两个输入张量。轴的顺序为批次、序列位置、特征，下标从 0 开始。</p>
 <pre>import torch
 import torch.nn.functional as F
 
 n = torch.arange(24, dtype=torch.float32, device="cpu").reshape(2, 3, 4)
 gate = (n - 12) / 4
 up = (3 * (n % 5) - 5) / 2</pre>
-<ol><li>先预测 <code>gate[1,1]</code> 和 <code>gate[1:2,1:2,:]</code> 的形状，再打印实际形状核对。</li><li>用张量运算生成整批参考输出 <code>expected = SiLU(gate) × up</code>。打印 expected 的形状、dtype、device，以及 <code>expected[1,1]</code> 的四个数。</li><li>在固定坐标 <code>[1,1,2]</code>，打印 gate、up 与 expected 的值。单独用这个位置的输入和 sigmoid 公式计算一个参考标量，与整批结果核对并记录断言结果。全卷浮点核对统一使用 <code>rtol=1e-5, atol=1e-6</code>。</li></ol>
+<ol><li>先预测 <code>gate[1,1]</code> 和 <code>gate[1:2,1:2,:]</code> 的形状，再打印实际形状核对。</li><li>用张量运算生成整批参考输出 <code>expected = SiLU(gate) × up</code>。打印 expected 的形状、dtype、device，以及 <code>expected[1,1]</code> 的四个数。</li><li>在固定坐标 <code>[1,1,2]</code>，打印 gate、up 与 expected 的值。用该处的两个标量和 <code>SiLU(s) = s × sigmoid(s)</code> 独立计算门控值。用 <code>torch.testing.assert_close</code> 和 <code>rtol=1e-5, atol=1e-6</code> 核对这个数与整批对应值，记录结果。</li></ol>
 <p class="rubric">两种形状预测与实测 6 分，整批公式及形状、精度、设备 8 分，指定向量与坐标三个数的实测 5 分，独立标量核对及断言 6 分。</p>
 <div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div>
 <label for="a1">形状预测、关键代码、终端输出和标量核对结果</label><textarea id="a1" readonly spellcheck="false"></textarea></article>
@@ -74,7 +74,15 @@ loaded = torch.load(buffer, map_location="cpu", weights_only=True)
 print(list(loaded), loaded["lengths"].tolist())</pre>
 <p>要跨进程重放，把文件对象换成磁盘路径，两次运行使用同一个工作目录。本练习只读取自己刚生成的文件。<a href="https://docs.pytorch.org/docs/stable/generated/torch.save.html">PyTorch · save</a> · <a href="https://docs.pytorch.org/docs/stable/generated/torch.load.html">load</a></p></aside>
 <article id="q2" data-minutes="23"><p class="meta">第 2 题 · 40 分 · 建议 23 分钟</p><h3>在另一个 Python 进程中重放</h3>
-<ol><li>将第 1 题的数据生成代码放入 <code>capture.py</code>，把 <code>gate</code>、<code>up</code>、<code>expected</code> 三个张量按同名键存入 <code>gate_case.pt</code>。保存后结束该进程。</li><li>在 <code>replay.py</code> 中，仅从这个 .pt 文件获得三项数据，通过 <code>map_location="cpu"</code> 和 <code>weights_only=True</code> 加载。打印实际键名，并逐项打印形状、dtype、device。读取文件里保存的 expected 作为此次对照的基准。</li><li>用恢复的两路输入复算输出，与恢复的 expected 比较。打印整批最大绝对误差，执行 <code>torch.testing.assert_close</code>，在通过后输出成功消息。贴保存和读取的关键代码，以及两条真实命令与输出，能看出它们是两次独立运行。第 1 题已经交过的输入定义可直接引用。</li></ol>
+<p>准备一个可写目录和支持 <code>weights_only=True</code> 的 PyTorch 环境。下面是 <code>capture.py</code> 的开头，包含本题的两路输入与参考输出。目标是让另一个 Python 进程从磁盘恢复这份样本。</p>
+<pre>import torch
+import torch.nn.functional as F
+
+n = torch.arange(24, dtype=torch.float32, device="cpu").reshape(2, 3, 4)
+gate = (n - 12) / 4
+up = (3 * (n % 5) - 5) / 2
+expected = F.silu(gate) * up</pre>
+<ol><li>补全 <code>capture.py</code>：把 <code>gate</code>、<code>up</code>、<code>expected</code> 三个张量按同名键存入 <code>gate_case.pt</code>。保存后结束该进程。</li><li>在同一目录新建 <code>replay.py</code>，导入 <code>torch</code> 和 <code>torch.nn.functional as F</code>。用 <code>map_location="cpu"</code> 和 <code>weights_only=True</code> 加载刚保存的文件。打印键名及每个张量的形状、dtype、device。</li><li>用从文件读出的 gate 和 up 复算 <code>SiLU(gate) × up</code>，与文件里的 expected 比较。打印整批最大绝对误差，执行 <code>torch.testing.assert_close</code>（<code>rtol=1e-5, atol=1e-6</code>），通过后输出成功消息。贴两个脚本的关键代码、运行命令和真实输出。</li></ol>
 <p class="rubric">保存三个有名张量 8 分，独立进程按指定选项读取与运行记录 10 分，三项张量信息实测 6 分，复算并与磁盘参考比较 8 分，最大绝对误差、容差断言及输出 8 分。</p>
 <div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div>
 <label for="a2">保存与读取的关键代码、两条运行命令、张量信息与核对结果</label><textarea id="a2" readonly spellcheck="false"></textarea></article>
@@ -89,11 +97,18 @@ print(before[0, 1].item(), after[0, 1].item())
 print((before != after).nonzero(as_tuple=False))</pre>
 <p><code>nonzero(as_tuple=False)</code> 的每一行是一组完整坐标。固定参考不动，用同一份参考检查故障版本和恢复后的版本。<a href="https://docs.pytorch.org/docs/stable/generated/torch.clone.html">PyTorch · clone</a> · <a href="https://docs.pytorch.org/docs/stable/generated/torch.nonzero.html">nonzero</a> · <a href="https://docs.pytorch.org/docs/stable/testing.html#torch.testing.assert_close">assert_close</a></p></aside>
 <article id="q3" data-minutes="20"><p class="meta">第 3 题 · 35 分 · 建议 20 分钟</p><h3>从误差张量找回出错位置</h3>
-<p>在第 2 题的重放程序末尾续写。只需提交新增代码和相应输出。</p>
-<ol><li>复制加载出的 up，在副本的 <code>[1,1,2]</code> 处减去 3，保持原 gate、up 和磁盘参考不变。用副本计算一次门控输出。</li><li>由整批误差张量找出最大绝对误差的坐标，打印该坐标、参考输出、故障输出、最大绝对误差。判断定位结果是否与注入位置相同。用断言检查该处误差大于 <code>1e-5</code>，其余 23 处输出均与参考接近。</li><li>换回原 up，再次计算并打印整批最大绝对误差，执行整批容差断言。贴出故障定位与恢复的实际运行记录。用一句话说明：若同时用改过的 up 重新生成 expected，还能否靠这次对照发现输入被改了？为什么？</li></ol>
+<p>下面的代码在内存里生成本题所需的全部数据。<code>gate</code> 和 <code>up</code> 是形状为 [2,3,4] 的两个输入；<code>expected</code> 用原始输入和展开的 SiLU 公式给出正确输出。下标从 0 开始。</p>
+<pre>import torch
+import torch.nn.functional as F
+
+n = torch.arange(24, dtype=torch.float32, device="cpu").reshape(2, 3, 4)
+gate = (n - 12) / 4
+up = (3 * (n % 5) - 5) / 2
+expected = (gate * torch.sigmoid(gate)) * up</pre>
+<ol><li>复制 <code>up</code>，只在副本的 <code>[1,1,2]</code> 处减去 3。用原始 gate 与改过的 up 计算门控输出，公式为 <code>SiLU(gate) × up</code>。保留原始输入和 expected 供核对。</li><li>从整批输出与 expected 的差值中找出最大绝对误差的坐标。打印坐标、参考值、故障值和最大绝对误差，判断找到的坐标是否与改动位置相同。断言该处误差大于 <code>1e-5</code>，其余 23 处均与参考接近；本题用 <code>rtol=1e-5, atol=1e-6</code> 检查浮点接近程度。</li><li>换回原 up，重新计算门控输出并打印整批最大绝对误差，执行 <code>torch.testing.assert_close</code> 核对整批结果。贴出关键代码、故障定位与恢复的实际运行记录。用一句话说明：若同时用改过的 up 重新生成 expected，还能否靠这次对照发现输入被改了？为什么？</li></ol>
 <p class="rubric">复制并只改指定输入 6 分，从差值定位坐标并报告两项输出和最大绝对误差 10 分，目标及其余位置的断言 8 分，恢复重放、整批误差与通过记录 8 分，参考为何要固定 3 分。</p>
 <div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div>
-<label for="a3">新增代码、故障定位与恢复的实测输出、对参考的解释</label><textarea id="a3" readonly spellcheck="false"></textarea></article>
+<label for="a3">关键代码、故障定位与恢复的实测输出、对参考的解释</label><textarea id="a3" readonly spellcheck="false"></textarea></article>
 <footer>
 <h2>保存与交卷</h2>
 <p>核查三题代码、实际输出和断言结果，单独填入学习和配置用时，导出交卷副本。</p>
