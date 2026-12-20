@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-12-20 · 第 2 周复盘 · 一次验证能证明什么</title>
+<style>
+:root{color-scheme:light;--ink:#192e32;--muted:#496066;--teal:#006459;--line:#ccd9d4;--paper:#fffefa}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif;background:#f3f5ef;color:var(--ink)}
+main{max-width:860px;margin:auto;padding:38px 24px 76px}
+header,article,aside,footer{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:16px 0}
+header{border-top:6px solid var(--teal)}
+h1,h2,h3{line-height:1.35;margin:0 0 12px}h1{font-size:clamp(25px,5vw,40px)}
+h2{font-size:23px}h3{font-size:19px}p{margin:8px 0}ol{padding-left:1.65em}a{color:var(--teal);text-underline-offset:.2em}
+.meta,.rubric,.clock,.description{color:var(--muted);font-size:14px}.meta{font-weight:700;margin:0 0 8px}
+.lesson{background:#e9f3ee}.lesson p:last-child{margin-bottom:0}
+pre,code,textarea{font-family:ui-monospace,Consolas,monospace}
+code{font-size:.95em;background:#eff2ed;border-radius:3px;padding:0 3px}
+main{overflow-wrap:anywhere}
+li+li{margin-top:.4em}
+nav{display:flex;gap:8px 22px;flex-wrap:wrap;margin:12px 0}
+nav a{font-weight:600}
+pre{white-space:pre-wrap;background:#edf1ed;padding:12px;border-radius:6px;line-height:1.5}
+textarea{width:100%;min-height:220px;resize:vertical;display:block;padding:10px;border:1px solid #839892;border-radius:6px;color:var(--ink);background:white;font-size:15px;line-height:1.55}
+textarea:read-only{background:#f5f6f3}label{font-weight:650;display:block;margin:12px 0 4px}
+button{border:1px solid var(--teal);border-radius:6px;background:var(--teal);color:white;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.secondary{color:var(--teal);background:transparent}button:disabled{opacity:.6;cursor:default}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #a95b00;outline-offset:2px}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.clock{font-variant-numeric:tabular-nums}.late{color:#943a17}
+@media(max-width:500px){main{padding:12px 10px 36px}header,article,aside,footer{padding:16px}}
+@media print{body,main{background:white}main{padding:0;max-width:none}button,footer .description{display:none}header,article,aside,footer{border:0;border-radius:0}textarea{border:0}}
+.study-times{display:flex;flex-wrap:wrap;gap:8px 24px}.study-times label{margin-top:4px}.study-times input{width:6em;font:inherit;padding:5px;border:1px solid #839892;border-radius:5px}.rubric{border-left:3px solid var(--teal);padding-left:9px}
+details{padding:12px 15px;background:#faf4e5;border:1px solid #eadbb5;border-radius:8px;margin:14px 0}summary{cursor:pointer;font-weight:650;color:#70470c}aside,article,footer{scroll-margin-top:18px}pre{overflow-wrap:anywhere;font-size:.935rem}pre::selection{background:#b4dec7}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.stats div{border-left:4px solid var(--teal);background:#e7f2ed;border-radius:0 9px 9px 0;padding:12px 16px}
+.stats div+div{border-color:#b57417;background:#f8edda}
+.stats b{display:block;font-size:18px}
+.stats span{font-size:14px}
+.kicker{color:var(--teal);font-size:14px;letter-spacing:.08em;font-weight:700}
+pre{font-size:14px;tab-size:4;line-height:1.55}
+.snippet{margin:16px 0 18px}
+.snippet pre{margin:0;border-radius:0 0 7px 7px}
+.file{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:7px 12px;background:#203d40;color:white;border-radius:7px 7px 0 0}
+.file button{font-size:13px;background:transparent;border-color:#91b8b7;padding:4px 9px;color:#fff}
+.file button:hover{background:#34615b}
+.file b{font:600 14px ui-monospace,Consolas,monospace}
+#learn4{background:#fcf4e6;border-top:5px solid #ab620f}
+#q4{border-top:5px solid #ab620f}
+#q4 .meta,#learn4 .kicker{color:#774400}
+#q4 .timer{background:#784516;border-color:#784516}
+#q4 .rubric{border-color:#ab620f}
+h4{font-size:17px;margin:20px 0 5px}
+#summary{font-weight:650;color:#004c44;white-space:pre-line}
+.step{border-left:3px solid #a36916;padding:7px 12px;background:#fff9ee}
+#finish h3{font-size:16px;margin:16px 0 4px}
+@media(max-width:620px){.stats{grid-template-columns:1fr}pre{font-size:13px}h2{font-size:21px}}
+@media print{.file{color:#222}.snippet pre{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+<div class="kicker">2026-12-20　/　周日　/　第 2 周复盘</div>
+<h1>一次验证能证明什么？</h1>
+<p>两次预测选中了同一个词，缓存里却藏着一个过期分数。今天先找出这个数，再换一个进程复算门控，最后把“通过”写成别人也能复查的记录。</p>
+<div class="stats">
+<div><b>主卷　3 题　100 分</b><span>3.5 小时，含正式答题 45 分钟</span></div>
+<div><b>每日加题第 3 次　100 分</b><span>另加 2 小时，含正式答题 65 分钟</span></div>
+</div>
+<nav aria-label="课程导航"><a href="#learn1">01　过期分数</a><a href="#learn2">02　独立重放</a><a href="#learn3">03　周记录</a><a href="#learn4">加题　逐通道缩放</a><a href="#finish">保存与交卷</a></nav>
+<p><strong>北京时间，上午留空。</strong>13:30–14:15 第 1 题，14:30–15:45 第 2 题，19:00–20:30 第 3 题及归档。先读示例、排查运行阻塞，再开始各题计时。主卷可全部在 CPU 上完成。</p>
+<p><strong>额外时段</strong>　15:55–16:40 自检与示例，20:45–21:50 双实现，21:50–22:00 检查两部分并一次交卷。今天合计 5.5 小时。</p>
+<p class="description">请在支持 JavaScript 的浏览器中离线打开。任选一题，在空目录保存本题代码，按 Ubuntu 终端命令运行。默认用 Python 3 和 PyTorch，支持通过“保存代码”取出源文件。只有查阅官方资料需要联网。</p>
+<p class="description">点击“开始本题”后可以填写，换题自动暂停。学习和配置用时在页末分开记，超时不扣分。提交实际代码、命令和输出，环境阻塞单列，注明已跑到哪一步。两部分共用草稿。</p>
+<p class="description">主卷、加题分别按百分制计分。明确写“不做了”“跳过”或“到此结束”即结项，无需补交。仅有结束说明免计该题，有实质作答按已有证据评分。各部分列出完成题数、计分得分与满分后各自折算，整部分免计分时只记完成。</p>
+<noscript>请启用 JavaScript 以计时、填写和导出。</noscript>
+</header>
+<aside class="lesson" id="learn1">
+<p class="kicker">主卷　/　讲解 01</p>
+<h2>预测 ID 相同，能删掉逐项检查吗？</h2>
+<p>生成第一个新词前，每条输入的最后一个有效位置都有一整行候选分数，称为首步 logits。行号对应样本，列号对应候选。<code>argmax(dim=-1)</code> 只保留最大值所在的列。试着预测下面两行的输出，再运行 <code>python3 top_demo.py</code>。</p>
+<div class="snippet"><div class="file"><b>top_demo.py</b><button type="button" data-file="top_demo.py">保存代码</button></div>
+<pre>import torch
+
+a = torch.tensor([[1., 7., 2.], [6., 1., 0.]])
+b = a.clone()
+b[0, 2] += 0.25
+print("ID", a.argmax(-1).tolist(), b.argmax(-1).tolist())
+print("逐项相同", torch.isclose(b, a, atol=1e-6, rtol=1e-5).tolist())</pre></div>
+<p>定位差异时固定实测值 <code>a</code> 和参考值 <code>b</code> 的顺序。对本卷的有限数，允许误差是 <code>atol + rtol × |b|</code>。用同一对容差做定位和断言，比较前先核对形状。</p>
+<p class="description">官方资料　<a target="_blank" rel="noopener noreferrer" href="https://docs.pytorch.org/docs/2.15/generated/torch.argmax.html">torch.argmax</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://docs.pytorch.org/docs/2.15/generated/torch.isclose.html">torch.isclose</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://docs.pytorch.org/docs/2.15/testing.html#torch.testing.assert_close">assert_close</a></p>
+</aside>
+<article id="q1" data-minutes="10">
+<p class="meta">主卷第 1 题 · 30 分 · 建议 10 分钟</p>
+<h3>找出缓存里唯一的过期分数</h3>
+<p>这两条输入都已取到末位置。每个候选分数由本行隐藏向量与对应候选的权重行点积得到。缓存只保留了最终分数。坐标从 0 起算，行和列要写全。</p>
+<div class="snippet"><div class="file"><b>review_scores.py</b><button type="button" data-file="review_scores.py">保存代码</button></div>
+<pre>import torch
+
+# 两行分别是两条样本的末位置隐藏向量，各含三个特征。
+h = torch.tensor([[1., 2., -1.], [2., -1., 3.]])
+# 每行是一位候选的权重。候选按 0、1、2、3 排列，没有偏置。
+w = torch.tensor([[0., 2., 1.], [2., 0., 1.],
+                  [-1., 1., 0.], [1., 1., -1.]])
+# 这是待验的缓存，恰有一个分数过期。
+cached = torch.tensor([[3., 2., 1., 4.], [1., 7., -3., -2.]])
+tol = dict(atol=1e-6, rtol=1e-5)
+# TODO 从 h、w 算出完整参考，比较两组 ID 与全部分数。
+# TODO 打印异常坐标、缓存值与参考值，修复副本并复查。</pre></div>
+<ol><li>补全 <code>review_scores.py</code>，从权重和隐藏向量独立算出两行参考。打印缓存和参考各自的预测 ID。</li>
+<li>用给定容差查完整张表。打印唯一异常坐标、两侧标量和绝对误差。用一句话解释这次只检查 ID 的结果。</li>
+<li>复制缓存，只修复异常元素，保留原始表。让整表断言检查修复后的结果，再运行 <code>python3 review_scores.py</code> 并贴出输出。</li></ol>
+<p class="rubric">独立点积与形状 8 分，逐行 ID 与解释 6 分，统一容差定位及两侧值 9 分，单点修复与整表断言实测 7 分。</p>
+<div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div>
+<label for="a1">提交完整脚本、运行输出和判断理由</label>
+<textarea id="a1" readonly spellcheck="false"></textarea>
+</article>
+<aside class="lesson" id="learn2">
+<p class="kicker">主卷　/　讲解 02</p>
+<h2>重跑得到相同结果，还要再算一次门控吗？</h2>
+<p>另起进程可以检查样本是否存全。两次前向若共享同一处错误，结果仍可能一致。再从输入和权重单独算出参考，就能检查这一步的数学关系。先运行 <code>python3 process_demo.py</code>，观察父子进程的 PID。</p>
+<div class="snippet"><div class="file"><b>process_demo.py</b><button type="button" data-file="process_demo.py">保存代码</button></div>
+<pre>import os
+import sys
+import subprocess
+
+print("parent", os.getpid(), flush=True)
+subprocess.run([sys.executable, "-c", "import os; print('child', os.getpid())"],
+               check=True)</pre></div>
+<p>在同一层记录 <code>gate_proj</code> 的输入 x、权重 W、输出 gate，再取 <code>up_proj</code> 的输出 up。下投影 <code>down_proj</code> 的<strong>输入</strong>就是待检查的 z。只保留每条样本最后一个位置，W 保留全部行。这里无偏置，W 的每一行对应一个输出通道。</p>
+<p>对样本 r、通道 c，先做 <code>dot(x[r], W[c])</code> 得到 g，再用 <code>g × sigmoid(g) × up[r,c]</code> 作门控参考。直接把保存的 gate 用作 g 会跳过投影的独立检查。重放 logits 只证明重放一致，不能替代这条独立参考。</p>
+<p>失败坐标由 <code>(~torch.isclose(...)).nonzero()</code> 给出。只在非空时拆出第一对行列，取两个标量并保留原断言。遇到误差先核对参考、数据类型和输入，保留失败现场。</p>
+<p class="description">官方资料　<a target="_blank" rel="noopener noreferrer" href="https://docs.python.org/3/library/subprocess.html">Python 子进程</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html#torch.nn.Module.register_forward_hook">前向 hook</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/huggingface/transformers/v4.57.6/src/transformers/models/qwen3/modeling_qwen3.py">Qwen3MLP 源码</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://docs.pytorch.org/docs/2.15/generated/torch.load.html">torch.load</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://docs.pytorch.org/docs/2.15/testing.html#torch.testing.assert_close">assert_close</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e">模型固定版本</a></p>
+</aside>
+<article id="q2" data-minutes="20">
+<p class="meta">主卷第 2 题 · 40 分 · 建议 20 分钟</p>
+<h3>让独立检查抓到重放本身看不到的故障</h3>
+<p>本题在一个空目录保存以下三个文件。默认使用 CPU FP32 小模型，随机种子 1220，不需要旧模型或旧答卷。每条输入有 3 个 token，无填充。A 和 B 的末 token 不同。先展开阅读采集代码，再运行采集命令。仅加载自己刚生成的文件。</p>
+<details><summary>保存采集工具 1 / 2　模型和同层 hook · observe20.py</summary>
+<div class="snippet"><div class="file"><b>observe20.py</b><button type="button" data-file="observe20.py">保存代码</button></div>
+<pre>import torch
+from torch import nn
+from torch.nn import functional as F
+
+REV = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+
+class Tiny(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.embed = nn.Embedding(128, 5)
+        self.gate_proj = nn.Linear(5, 7, bias=False)
+        self.up_proj = nn.Linear(5, 7, bias=False)
+        self.down_proj = nn.Linear(7, 5, bias=False)
+        self.head = nn.Linear(5, 11, bias=False)
+
+    def forward(self, ids):
+        x = self.embed(ids)
+        z = F.silu(self.gate_proj(x)) * self.up_proj(x)
+        return self.head(x + self.down_proj(z))
+
+def observe(ids, real=False):
+    torch.manual_seed(1220)
+    if real:
+        import transformers
+        from transformers import AutoModelForCausalLM
+        print('Transformers', transformers.__version__)
+        model = AutoModelForCausalLM.from_pretrained(
+            "Qwen/Qwen3-1.7B", revision=REV, local_files_only=True,
+            torch_dtype=torch.float32, use_safetensors=True).cpu().eval()
+        mlp = model.model.layers[0].mlp
+        source = "Qwen/Qwen3-1.7B@" + REV
+    else:
+        model = Tiny().eval()
+        mlp = model
+        source = "tiny-seed1220"
+
+    data = {"source": source, "real": real, "ids": ids.clone()}
+
+    def last(t):
+        return t[:, -1, :].detach().clone()
+
+    def gate_hook(module, args, out):
+        data["x"] = last(args[0])
+        data["W"] = module.weight.detach().clone()
+        data["gate"] = last(out)
+
+    def up_hook(module, args, out):
+        data["up"] = last(out)
+
+    def down_hook(module, args, out):
+        data["z"] = last(args[0])
+
+    handles = [mlp.gate_proj.register_forward_hook(gate_hook),
+               mlp.up_proj.register_forward_hook(up_hook),
+               mlp.down_proj.register_forward_hook(down_hook)]
+    try:
+        with torch.no_grad():
+            if real:
+                scores = model(input_ids=ids, use_cache=False).logits
+            else:
+                scores = model(ids)
+            data["logits"] = last(scores)
+    finally:
+        for handle in handles:
+            handle.remove()
+    return data</pre></div></details>
+<details><summary>保存采集工具 2 / 2　固定两组 token ID · record20.py</summary>
+<div class="snippet"><div class="file"><b>record20.py</b><button type="button" data-file="record20.py">保存代码</button></div>
+<pre>import os
+import sys
+import torch
+from observe20 import observe
+
+cases = {"A": [[2, 3, 8], [5, 6, 7]], "B": [[2, 3, 11], [5, 6, 17]]}
+case, mode = sys.argv[1:]
+assert mode in ("tiny", "real")
+d = observe(torch.tensor(cases[case]), real=(mode == "real"))
+d.update(version=str(torch.__version__), case=case, pid=os.getpid())
+path = f"{mode}-{case}.pt"
+torch.save(d, path)
+print(path, d["pid"], d["source"], d["version"], d["ids"].tolist())
+for k in ("x", "W", "gate", "up", "z", "logits"):
+    print(k, tuple(d[k].shape), d[k].dtype)</pre></div></details>
+<div class="snippet"><div class="file"><b>check20.py</b><button type="button" data-file="check20.py">保存代码</button></div>
+<pre>import os
+import sys
+import torch
+from observe20 import observe
+
+path, action = sys.argv[1:]
+assert action in ("clean", "fault")
+d = torch.load(path, map_location="cpu", weights_only=True)
+tol = dict(atol=1e-5, rtol=1e-4)
+print("PID", d["pid"], "-&gt;", os.getpid(), "case", d["case"], action,
+      "ids", d["ids"].tolist(), "source", d["source"], "tol", tol)
+assert d["version"] == str(torch.__version__)
+fresh = observe(d["ids"], real=d["real"])
+assert fresh["source"] == d["source"]
+
+def check(name, actual, expected):
+    assert actual.shape == expected.shape
+    print(name, "max_abs", (actual - expected).abs().max().item(), flush=True)
+    # TODO 用与下行相同的容差，若失败，先打印行、列、实测和期望两个标量。
+    torch.testing.assert_close(actual, expected, **tol)
+
+check("logits", fresh["logits"], d["logits"])
+check("z replay", fresh["z"], d["z"])
+x, W, up = d["x"], d["W"], d["up"]
+seen = d["z"].clone()
+if action == "fault":
+    seen[1, 3] += 0.25
+# TODO 用 x、W、up 独立重算 gate_ref 和 z_ref，不读已保存的 gate 或 z 作参考。
+# TODO 调用 check 两次，依次核对 d["gate"] 和 seen。
+print("已运行至末尾，请确认日志中共有四项比较")</pre></div>
+<ol><li>只补 <code>check20.py</code> 的 TODO。保留两项重放检查，再用磁盘中的 x、W、up 批量重算两个参考。调用同一个 <code>check</code> 检查保存的 gate 与待测副本 seen，顺序是实测在前。四项都要报告最大绝对误差。</li>
+<li>逐行执行下列命令。第三行只改实际 z 的副本，独立断言应失败。记录首次越界的行列、两侧值和容差。解释为什么两项重放检查还可能通过。</li>
+<li>第四行重新读取原样本清除故障，再采集 B 并在新进程复测。贴出版本、来源、形状、两组 ID、采集与重放 PID 及关键输出。新样本要检查全表。</li></ol>
+<pre>python3 record20.py A tiny
+python3 check20.py tiny-A.pt clean
+python3 check20.py tiny-A.pt fault
+python3 check20.py tiny-A.pt clean
+python3 record20.py B tiny
+python3 check20.py tiny-B.pt clean</pre>
+<details><summary>项目验收用同一套检查迁移到真实首层 · 不影响小模型计分</summary>
+<p>若本地已有 Transformers、safetensors、对应版本的完整 Qwen3-1.7B 缓存及足够主存，可在本题时段内优先排查这个环节。程序只读取本地固定版本 <code>70d244cc86ccca08cf5af4e1e306ecf908b1ad5e</code>，取第 0 层 MLP，CPU FP32，不使用 KV 缓存。记录 Transformers 版本和真实文件来源。缺缓存、内存不足或未执行时，写清中断处和复跑命令，记为待验。</p>
+<pre>python3 record20.py A real
+python3 check20.py real-A.pt clean
+python3 check20.py real-A.pt fault
+python3 check20.py real-A.pt clean
+python3 record20.py B real
+python3 check20.py real-B.pt clean</pre>
+<p>按同样四项比较归档。真实重放、同层独立复算、故障验证和换输入复测分别登记。若精度差异超过设定容差，保留原始数值和执行环境。</p></details>
+<p class="rubric">输入来源、形状与进程证据 6 分，首步分数与门控重放 6 分，独立复算投影和门控 12 分，统一容差、首错标量和原因 10 分，恢复 A 与换 B 实测 6 分。</p>
+<div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div>
+<label for="a2">提交补全的检查代码、命令与日志，注明实际验证了哪种模型</label>
+<textarea id="a2" readonly spellcheck="false"></textarea>
+</article>
+<aside class="lesson" id="learn3">
+<p class="kicker">主卷　/　讲解 03</p>
+<h2>这周的哪条结论能交给别人复查？</h2>
+<p>一条有用的记录能指向输入、运行命令和原始输出。例如，已抓到张量，只能说明采集有了证据。能否从文件独立复算，需要看另一个进程的比较日志。先用 <code>python3 scope_demo.py</code> 看一份假设的执行清单。</p>
+<div class="snippet"><div class="file"><b>scope_demo.py</b><button type="button" data-file="scope_demo.py">保存代码</button></div>
+<pre>rows = [("CPU 参考", 2, 2), ("实际设备", 0, 2)]
+for name, done, total in rows:
+    print(name, "有执行记录" if done else "待实测", done, "/", total)</pre></div>
+<p>把每个目标标为“通过、部分通过、待补”。部分通过要指出剩余步骤，待补要写下一个可执行动作。给每个数字附上它的模型、版本、输入和运行范围。把示例数据和本机日志分开存放。</p>
+<p class="description">官方资料　<a target="_blank" rel="noopener noreferrer" href="https://docs.pytorch.org/docs/2.15/notes/randomness.html">PyTorch 可复现性</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://docs.python.org/3/library/subprocess.html">Python 子进程</a></p>
+</aside>
+<article id="q3" data-minutes="15">
+<p class="meta">主卷第 3 题 · 30 分 · 建议 15 分钟</p>
+<h3>用四行周记录交代一次可复跑的验证</h3>
+<p>只用 Python 标准库就能完成本题。下面的两路计算均已给出，你来补一段能让进程明确成功或失败的检查。这里是长度为 2 的向量，坐标从 0 开始。有限数按 <code>|实际 − 参考| ≤ atol + rtol × |参考|</code> 判定。</p>
+<div class="snippet"><div class="file"><b>archive20.py</b><button type="button" data-file="archive20.py">保存代码</button></div>
+<pre># 独立玩具案例。末位置的两个特征经过两行权重，得到两个分数。
+import math
+import sys
+
+case, action = sys.argv[1:]
+assert action in ("clean", "fault")
+x = {"A": [2.0, -1.0], "B": [1.5, 2.0]}[case]
+weight = [[1.0, 3.0], [2.0, -2.0]]
+# 实际路径使用展开公式，独立参考逐行用 fsum 求和。
+out = [x[0] + 3*x[1], 2*x[0] - 2*x[1]]
+ref = [math.fsum(a*b for a, b in zip(x, row)) for row in weight]
+if action == "fault":
+    out[1] -= 0.125
+atol, rtol = 1e-6, 1e-5
+print("run", sys.version.split()[0], case, action, x, "tol", atol, rtol)
+print("actual", out, "ref", ref, flush=True)
+# TODO 打印最大绝对误差，按题面判据报告首错，并让故障进程以非零状态退出。
+# TODO 仅通过时打印 PASS。</pre></div>
+<p>逐行运行，用 <code>echo $?</code> 查看上一条命令的退出状态。故障运行应当停止，之后关闭注错，换输入重跑。</p>
+<pre>python3 archive20.py A clean
+echo $?
+python3 archive20.py A fault
+echo $?
+python3 archive20.py B clean
+echo $?</pre>
+<p>在代码和实测日志后补四行周记录。可以直接采用本题作为独立案例，无需前两题。案例之外若有本周的原始记录，可标明来源后引用。</p>
+<ol><li>这次改了什么，固定了哪个运行环境、输入和复跑命令？</li>
+<li>独立参考来自哪里，实测值、最大绝对误差和容差各是多少？</li>
+<li>主动改了哪个实际输出，第一处失败的下标、实测值和参考值是什么？</li>
+<li>关掉故障并换输入后结果如何？写出下次打开终端可以直接运行的第一条命令。</li></ol>
+<p class="step"><strong>另附一行项目状态。</strong>分别核对本周的 CPU 首步全词表、Qwen3-1.7B 同层五项采集、跨进程重放与独立复算、GPU 双实现实测。逐项填状态和证据或缺口。没有日志就写待补并说明所缺证据，照样可得这项满分。两元素示例只支持它实际验证的范围。</p>
+<p class="rubric">判据、首错与退出状态 8 分，三次运行日志 6 分，四行周记录 12 分（每行等分），四项项目状态与证据边界 4 分。</p>
+<div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div>
+<label for="a3">提交补全的检查、三次实测、四行周记录和项目状态</label>
+<textarea id="a3" readonly spellcheck="false"></textarea>
+</article>
+<aside class="lesson" id="learn4">
+<p class="kicker">每日加题第 3 次　/　算子开发</p>
+<h2>换了行，缩放系数从哪里重新读？</h2>
+<p><strong>额外 2 小时，独立计分。</strong>15:55–16:40 自检、读示例与准备测试，20:45–21:50 实现同一个算子的两个版本，21:50–22:00 核对并交卷。两份代码在同一道题提交。</p>
+<p>一行代表一个 token，一列代表一个通道。一个通道的系数由所有 token 共享。张量按行连续排放，行宽 C 和一个线程块的大小 B 可以不同。先看一个加偏置的小例子，执行 <code>python3 index_demo.py</code>，看跨行时列号怎样变化。</p>
+<div class="snippet"><div class="file"><b>index_demo.py</b><button type="button" data-file="index_demo.py">保存代码</button></div>
+<pre>import torch
+
+x = torch.arange(6, dtype=torch.float32).reshape(2, 3)
+bias = torch.tensor([10., 20., 30.])
+print(x + bias)
+for i in (2, 3, 5):
+    print("flat", i, "row,col", divmod(i, x.size(1)))</pre></div>
+<h4>在 Ubuntu 上分别检查各项依赖</h4>
+<p>把本组文件保存到同一空目录。先在有 PyTorch 的 Python 环境运行下面的命令。GPU 代码需要 NVIDIA 驱动、支持本卡的 CUDA 版 PyTorch、CUDA Toolkit 和主机编译器，以及能在本卡运行的 Triton。</p>
+<div class="snippet"><div class="file"><b>env_gpu.py</b><button type="button" data-file="env_gpu.py">保存代码</button></div>
+<pre>import sys
+import torch
+
+print("Python", sys.version.split()[0], "PyTorch", torch.__version__)
+print("PyTorch CUDA", torch.version.cuda, "available", torch.cuda.is_available())
+if torch.cuda.is_available():
+    print("device", torch.cuda.get_device_name(), torch.cuda.get_device_capability())
+try:
+    import triton
+    print("Triton", triton.__version__)
+except ImportError as exc:
+    print("Triton 导入失败", exc)</pre></div>
+<pre>python3 env_gpu.py
+nvidia-smi
+nvcc --version
+g++ --version</pre>
+<h4>先让 GPU 做一件简单的事</h4>
+<p>下面两段只给每个输入加 1，接口保留 s 和 cols 以便共用启动器。CUDA 中，一个线程负责一个元素。Triton 中，一个程序负责一组元素，掩码控制组内有效的读写。<code>n</code> 是总元素数。向上取整后，最后一组可能只有少数下标有效。</p>
+<div class="snippet"><div class="file"><b>demo.cu</b><button type="button" data-file="demo.cu">保存代码</button></div>
+<pre>#include &lt;cuda_runtime.h&gt;
+
+__global__ void add_one(const float* x, float* y, int n) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i &lt; n) y[i] = x[i] + 1.0f;
+}
+
+extern "C" int launch(const float* x, const float* s, float* y,
+                      int n, int cols, cudaStream_t stream) {
+    constexpr int B = 128;
+    add_one&lt;&lt;&lt;(n + B - 1) / B, B, 0, stream&gt;&gt;&gt;(x, y, n);
+    return static_cast&lt;int&gt;(cudaGetLastError());
+}</pre></div>
+<div class="snippet"><div class="file"><b>demo_tri.py</b><button type="button" data-file="demo_tri.py">保存代码</button></div>
+<pre>import triton
+import triton.language as tl
+
+@triton.jit
+def add_one(X, Y, n, B: tl.constexpr):
+    i = tl.program_id(0) * B + tl.arange(0, B)
+    mask = i &lt; n
+    val = tl.load(X + i, mask=mask, other=0.)
+    tl.store(Y + i, val + 1., mask=mask)
+
+def launch(x, s, y, n, cols):
+    add_one[(triton.cdiv(n, 128),)](x, y, n, B=128)</pre></div>
+<details><summary>保存示例和正式题共用的测试脚本 · verify20.py</summary>
+<p>脚本用 CPU 固定输入和独立参考，逐实现复制相同的数据，取 PyTorch 当前流发射，等待完成再比较。输出区先填 NaN，末尾预留 128 个保护元素。该检查只能发现这段保护区内的改写，无法证明所有访存都安全。</p>
+<div class="snippet"><div class="file"><b>verify20.py</b><button type="button" data-file="verify20.py">保存代码</button></div>
+<pre>import ctypes as ct
+from pathlib import Path
+import sys
+import torch
+
+TOL = dict(atol=1e-6, rtol=1e-5)
+SHAPES = ((2, 128), (3, 131), (4, 1))
+GUARD = 128
+
+def inputs(rows, cols):
+    i = torch.arange(rows * cols).reshape(rows, cols)
+    j = torch.arange(cols)
+    x = ((i * 7 + 3) % 41 - 20).float() / 7
+    s = ((j * 5 + 1) % 29 - 14).float() / 9
+    return x.contiguous(), s.contiguous()
+
+def reference(x, s, demo):
+    if demo:
+        return x + 1.
+    return (x.double() * s.double().reshape(1, -1)).float()
+
+def cuda_launcher(demo):
+    lib = ct.CDLL(str(Path("demo.so" if demo else "scale.so").resolve()))
+    fn = lib.launch
+    fn.argtypes = [ct.c_void_p, ct.c_void_p, ct.c_void_p,
+                   ct.c_int, ct.c_int, ct.c_void_p]
+    fn.restype = ct.c_int
+    def call(x, s, y, n, cols):
+        stream = torch.cuda.current_stream().cuda_stream
+        code = fn(x.data_ptr(), s.data_ptr(), y.data_ptr(), n, cols, stream)
+        if code:
+            raise RuntimeError(f"CUDA launch {code}")
+    return call
+
+def validate(name, buf, ref):
+    n = ref.numel()
+    out = buf[:n].reshape_as(ref)
+    err = (out - ref).abs().max().item()
+    guard = bool((buf[n:] == -12345.).all())
+    print(name, tuple(ref.shape), "max_abs", err, "tol", TOL, "guard", guard,
+          "last", out[-1, -1].item(), ref[-1, -1].item(), flush=True)
+    if not guard:
+        raise AssertionError("输出保护区被改写")
+    if not torch.isfinite(out).all():
+        raise AssertionError("输出存在未写入的位置或非有限值")
+    torch.testing.assert_close(out, ref, **TOL)
+    print(name, "PASS")
+
+def main():
+    mode, op = sys.argv[1:]
+    assert mode in ("ref", "cuda", "triton", "both") and op in ("demo", "scale")
+    demo = op == "demo"
+    print(op, "FP32", torch.__version__)
+    backends = {}
+    if mode in ("cuda", "both"):
+        backends["CUDA"] = cuda_launcher(demo)
+    if mode in ("triton", "both"):
+        if demo:
+            from demo_tri import launch
+        else:
+            from scale_tri import launch
+        backends["Triton"] = launch
+    for rows, cols in SHAPES:
+        n = rows * cols
+        x, s = inputs(rows, cols)
+        ref = reference(x, s, demo)
+        print("CPU ref", rows, cols, "first / last", ref[0, 0].item(),
+              ref[-1, -1].item())
+        for name, call in backends.items():
+            a, b = x.cuda(), s.cuda()
+            y = torch.full((n + GUARD,), -12345., device="cuda", dtype=torch.float32)
+            y[:n].fill_(float("nan"))
+            call(a, b, y, n, cols)
+            torch.cuda.synchronize()
+            validate(name, y.cpu(), ref)
+
+if __name__ == "__main__":
+    main()</pre></div></details>
+<p>在上面的折叠框中保存测试脚本。只有 CPU 时先跑第一行。<code>-arch=native</code> 需要 nvcc 能识别当前可见 GPU。如果其中一路受阻，另一路可单独测试。</p>
+<pre>python3 verify20.py ref demo
+nvcc -O2 -arch=native -shared -Xcompiler -fPIC demo.cu -o demo.so
+python3 verify20.py cuda demo
+python3 verify20.py triton demo</pre>
+<p class="description">官方资料　<a target="_blank" rel="noopener noreferrer" href="https://docs.pytorch.org/docs/2.15/notes/broadcasting.html">PyTorch 广播</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html">CUDA 线程索引</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html">nvcc 编译选项</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://triton-lang.org/main/getting-started/tutorials/01-vector-add.html">Triton 向量加法示例</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://triton-lang.org/main/python-api/generated/triton.language.load.html">tl.load</a>　·　<a target="_blank" rel="noopener noreferrer" href="https://triton-lang.org/main/python-api/generated/triton.language.store.html">tl.store</a></p>
+</aside>
+<article id="q4" data-minutes="65">
+<p class="meta">每日加题第 3 次 · 算子开发 · 100 分 · 建议 65 分钟</p>
+<h3>给每个通道乘自己的缩放系数</h3>
+<p>投影后要按通道调整激活值。给定行连续的 FP32 矩阵 <code>X[R,C]</code> 和连续 FP32 系数 <code>s[C]</code>，生成独立的 FP32 输出 <code>Y[r,c] = X[r,c] × s[c]</code>，保持形状，不改输入。R、C 均为正数，<code>n = R × C</code>。用一维网格，块大小固定为 128。</p>
+<p>不使用前面主卷的文件。保存本组的 <code>verify20.py</code> 与以下两个骨架。独立写出 CUDA C++ 与 Triton 两个内核，保留外层接口。两个版本都要保护读写边界，并由全局下标找到通道。禁止在启动器中用框架计算代替任一内核。</p>
+<div class="snippet"><div class="file"><b>scale.cu</b><button type="button" data-file="scale.cu">保存代码</button></div>
+<pre>#include &lt;cuda_runtime.h&gt;
+
+__global__ void scale_kernel(const float* x, const float* s, float* y,
+                             int n, int cols) {
+    // TODO 定位全局元素，保护边界，再读输入和通道系数，写入结果。
+}
+
+extern "C" int launch(const float* x, const float* s, float* y,
+                      int n, int cols, cudaStream_t stream) {
+    constexpr int B = 128;
+    scale_kernel&lt;&lt;&lt;(n + B - 1) / B, B, 0, stream&gt;&gt;&gt;(x, s, y, n, cols);
+    return static_cast&lt;int&gt;(cudaGetLastError());
+}</pre></div>
+<div class="snippet"><div class="file"><b>scale_tri.py</b><button type="button" data-file="scale_tri.py">保存代码</button></div>
+<pre>import triton
+import triton.language as tl
+
+@triton.jit
+def scale_kernel(X, S, Y, n, cols, B: tl.constexpr):
+    pid = tl.program_id(0)
+    # TODO 构造全局下标、列号、有效掩码，两次读取与一次写入都要保护。
+
+def launch(x, s, y, n, cols):
+    scale_kernel[(triton.cdiv(n, 128),)](x, s, y, n, cols, B=128)</pre></div>
+<h4>统一输入与验收</h4>
+<p>保留测试脚本中的生成式。每种形状仅生成一份 CPU 输入，按二维广播用 FP64 乘法后转回 FP32 作参考。两种实现分别对齐它，<code>atol=1e-6</code>、<code>rtol=1e-5</code>。不要求性能计时。</p>
+<ul><li><strong>2 × 128</strong>　整块。确认所有输出都写入。</li>
+<li><strong>3 × 131</strong>　跨行且有尾块。说明扁平下标 130 和 131 各用哪个系数，最后一块有几个有效元素。</li>
+<li><strong>4 × 1</strong>　检查每一行是否都用同一个系数。</li></ul>
+<pre>python3 verify20.py ref scale
+nvcc -O2 -arch=native -shared -Xcompiler -fPIC scale.cu -o scale.so
+python3 verify20.py cuda scale
+python3 verify20.py triton scale
+python3 verify20.py both scale</pre>
+<p>两路都准备好后再跑最后一行。每个后端每种形状都交最大绝对误差、末元素两侧值、容差、保护区和通过状态。另交版本、自检、编译与运行命令以及两个完整实现。若受阻，交能跑的部分、首条报错及复测命令，标明其余待实测。CPU 参考和加一示例各自单列。</p>
+<p class="rubric">自检与复跑命令 8 分，CUDA C++ 索引、计算和保护 24 分，Triton 索引、计算和掩码 24 分，统一输入与参考说明 8 分，两路三组实测各含误差、容差和保护区 24 分，跨行、尾块和单通道解释 12 分。</p>
+<div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div>
+<label for="a4">同题交 CUDA C++、Triton 两份代码，附六组实测、边界说明与阻塞情况</label>
+<textarea id="a4" readonly spellcheck="false"></textarea>
+</article>
+<footer id="finish">
+<h2>保存与交卷</h2>
+<p>核查代码、终端输出和断言记录，分别填写两部分的学习和配置用时。两部分保存在同一个文件中。导出草稿可换设备续写。交卷时将只读的 <code>2026-12-20-交卷.html</code> 发回教学聊天。</p>
+<h3>主卷　/　100 分</h3>
+<div class="study-times">
+<label for="study-minutes">学习（分钟） <input id="study-minutes" type="number" min="0" step="1" placeholder="0"></label>
+<label for="setup-minutes">配置（分钟） <input id="setup-minutes" type="number" min="0" step="1" placeholder="0"></label>
+</div>
+<h3>每日加题　/　100 分</h3>
+<div class="study-times">
+<label for="extra-study">加题学习（分钟） <input id="extra-study" type="number" min="0" step="1" placeholder="0"></label>
+<label for="extra-setup">加题配置（分钟） <input id="extra-setup" type="number" min="0" step="1" placeholder="0"></label>
+</div>
+<p id="summary">主卷 0 / 3　·　加题 0 / 1</p>
+<div class="controls"><button type="button" class="secondary" id="draft">导出可续写草稿</button><button type="button" id="submit">导出交卷 HTML</button></div>
+<p id="message" role="status" class="description"></p>
+</footer>
+</main>
+<script type="application/json" id="sheet-data">null</script>
+<script>
+"use strict";
+(() => {
+  document.querySelectorAll("[data-file]").forEach(button => {
+    button.addEventListener("click", () => {
+      const code = button.closest(".snippet").querySelector("pre").textContent;
+      const url = URL.createObjectURL(new Blob([code + "\n"], { type: "text/plain;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = button.dataset.file;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    });
+  });
+  const storageKey = "ai-compiler-lab:worksheet:2026-12-20:v1";
+  const questions = Array.from(document.querySelectorAll("article[data-minutes]"));
+  const limits = questions.map(q => Number(q.dataset.minutes) * 60000);
+  const fields = questions.map(q => q.querySelector("textarea"));
+  const buttons = questions.map(q => q.querySelector("button.timer"));
+  const clocks = questions.map(q => q.querySelector(".clock"));
+  const summary = document.getElementById("summary");
+  const message = document.getElementById("message");
+  const minuteFields = ["study-minutes", "setup-minutes", "extra-study", "extra-setup"].map(id => document.getElementById(id));
+  const empty = () => ({
+    kind: "draft", id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+    extraMinutes: ["", "", "", ""], updated: Date.now(), active: -1, startedAt: 0,
+    times: questions.map(() => 0), answers: questions.map(() => "")
+  });
+  function parse(text) {
+    try {
+      const s = JSON.parse(text);
+      if (!s || !["draft","submission"].includes(s.kind) || typeof s.id !== "string") return null;
+      if (!Number.isFinite(s.updated) || !Number.isInteger(s.active) || s.active < -1 || s.active >= questions.length || !Number.isFinite(s.startedAt)) return null;
+      if (!Array.isArray(s.times) || s.times.length !== questions.length || !s.times.every(t => Number.isFinite(t) && t >= 0)) return null;
+      if (!Array.isArray(s.answers) || s.answers.length !== questions.length || !s.answers.every(a => typeof a === "string")) return null;
+      if (!Array.isArray(s.extraMinutes) || s.extraMinutes.length !== 4 || !s.extraMinutes.every(m => typeof m === 'string' && /^\d*$/.test(m))) return null;
+      return s;
+    } catch { return null; }
+  }
+  const embedded = parse(document.getElementById("sheet-data").textContent);
+  let saved = null;
+  let canStore = true;
+  try { saved = parse(localStorage.getItem(storageKey)); } catch { canStore = false; }
+  const savedIsNewer = saved && saved.kind === "draft" && (!embedded || (saved.id === embedded.id && saved.updated > embedded.updated));
+  const state = embedded?.kind === "submission" ? embedded : (savedIsNewer ? saved : embedded || empty());
+  const submitted = state.kind === "submission";
+  minuteFields.forEach((field, i) => {
+    field.value = state.extraMinutes[i];
+    field.readOnly = submitted;
+    field.addEventListener("input", () => {
+      if (submitted || !field.checkValidity()) return;
+      state.extraMinutes[i] = field.value === "" ? "" : String(Number(field.value));
+      storeDraft();
+    });
+  });
+  const pad = n => String(n).padStart(2, "0");
+  function duration(ms) {
+    const sec = Math.floor(ms / 1000);
+    return pad(Math.floor(sec / 60)) + ":" + pad(sec % 60);
+  }
+  function elapsed(i, now) {
+    return state.times[i] + (state.active === i ? Math.max(0, now - state.startedAt) : 0);
+  }
+  function pause(now) {
+    if (state.active >= 0) state.times[state.active] = elapsed(state.active, now);
+    state.active = -1;
+    state.startedAt = 0;
+  }
+  function storeDraft() {
+    state.updated = Date.now();
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      canStore = true;
+    } catch { canStore = false; }
+    message.textContent = canStore ? "草稿已保存在本浏览器。换设备前可导出草稿。" : "浏览器暂时无法保存草稿，请使用“导出可续写草稿”备份。";
+  }
+  function render() {
+    const now = Date.now();
+    const times = [0, 0], counts = [0, 0];
+    questions.forEach((q, i) => {
+      const ms = elapsed(i, now);
+      const group = i === questions.length - 1 ? 1 : 0;
+      times[group] += ms;
+      if (state.answers[i].trim()) counts[group]++;
+      fields[i].readOnly = submitted || state.active !== i;
+      buttons[i].hidden = submitted;
+      buttons[i].textContent = state.active === i ? "暂停本题" : state.times[i] ? "继续本题" : "开始本题";
+      const late = ms > limits[i];
+      clocks[i].textContent = "用时 " + duration(ms) + (late ? " · 超时 " + duration(ms - limits[i]) : " · 剩余 " + duration(limits[i] - ms));
+      clocks[i].classList.toggle("late", late);
+    });
+    summary.textContent = (submitted ? "交卷记录 · " : "") + "主卷已填写 " + counts[0] + " / 3 题 · 答题用时 " + duration(times[0])
+      + "\n加题已填写 " + counts[1] + " / 1 题 · 答题用时 " + duration(times[1]);
+    if (submitted) summary.textContent += " · 提交时间 " + new Date(state.updated).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false }) + "（东八区）";
+  }
+  questions.forEach((q, i) => {
+    fields[i].value = state.answers[i];
+    buttons[i].addEventListener("click", () => {
+      if (submitted) return;
+      const now = Date.now();
+      const switching = state.active !== i;
+      pause(now);
+      if (switching) { state.active = i; state.startedAt = now; }
+      storeDraft();
+      render();
+      if (switching) fields[i].focus();
+    });
+    fields[i].addEventListener("input", () => {
+      if (submitted || state.active !== i) return;
+      state.answers[i] = fields[i].value;
+      storeDraft();
+      render();
+    });
+  });
+  function exportFile(kind) {
+    if (submitted) return;
+    pause(Date.now());
+    storeDraft();
+    render();
+    for (const field of minuteFields) if (!field.reportValidity()) return;
+    const copy = { ...state, kind };
+    const root = document.documentElement.cloneNode(true);
+    root.querySelector("#sheet-data").textContent = JSON.stringify(copy)
+      .replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
+    root.querySelectorAll(".study-times input").forEach((field, i) => {
+      field.setAttribute("value", state.extraMinutes[i]);
+    });
+    root.querySelectorAll("textarea").forEach((field, i) => {
+      field.textContent = state.answers[i];
+      field.readOnly = true;
+    });
+    const blob = new Blob(["<!doctype html>\n", root.outerHTML], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "2026-12-20-" + (kind === "submission" ? "交卷" : "草稿") + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    message.textContent = kind === "submission" ? "已生成只读交卷文件。请把下载的 HTML 发给导师批改。" : "已生成可续写草稿，重新打开可继续答题。";
+  }
+  document.getElementById("draft").addEventListener("click", () => exportFile("draft"));
+  document.getElementById("submit").addEventListener("click", () => exportFile("submission"));
+  if (submitted) {
+    document.getElementById("draft").hidden = true;
+    document.getElementById("submit").hidden = true;
+    message.textContent = "这是一份只读交卷记录，可直接交给导师批改。";
+  } else if (!canStore) {
+    message.textContent = "本浏览器未开放草稿存储，请使用导出草稿备份。";
+  } else if (savedIsNewer || embedded) {
+    message.textContent = "已恢复草稿。";
+  }
+  render();
+  if (!submitted) setInterval(render, 1000);
+})();
+</script>
+</body>
+</html>
