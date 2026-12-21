@@ -62,37 +62,48 @@ h4{font-size:17px;margin:20px 0 5px}
 <body>
 <main>
 
-<header><div class="kicker">2026-12-21　/　周一　/　第 3 周 · 01</div>
+<header><div class="kicker">2026-12-21　/　周一　/　第 3 周 · 01　/　修订版</div>
 <h1>从 RMSNorm 追到残差相加</h1><p>如果输出形状完全正确，哪一步仍可能读错权重？今天重建解码层的前馈部分，用两个序列长度追踪误差。</p>
-<div class="stats"><div><b>主卷　3 题　100 分</b><span>5 小时，正式答题 160 分钟</span></div><div><b>每日加题第 4 次　100 分</b><span>C++ 另计 90 分钟，正式答题 60 分钟</span></div></div>
-<nav><a href="#learn1">1　逐行做 RMSNorm</a><a href="#learn2">2　从投影追到残差</a><a href="#learn3">3　哪条投影先出错</a><a href="#learn4">加题　给编译任务排执行顺序</a><a href="#finish">保存与交卷</a></nav>
-<p>北京时间　13:30–14:45 第 1 题，15:00–17:00 第 2 题，19:00–20:15 第 3 题，20:15–20:45 整理项目证据。加题 20:55–21:20 学习配置，21:20–22:20 编程，22:20–22:25 交卷。</p>
+<div class="stats"><div><b>主卷　3 题　100 分</b><span>4.5 小时，正式答题 160 分钟</span></div><div><b>每日加题第 4 次　100 分</b><span>C++ 另计 90 分钟，正式答题 60 分钟</span></div></div>
+<nav><a href="#learn1">1　整行与逐头 RMSNorm</a><a href="#learn2">2　从投影追到残差</a><a href="#learn3">3　哪条投影先出错</a><a href="#learn4">加题　给编译任务排执行顺序</a><a href="#finish">保存与交卷</a></nav>
+<p>北京时间　13:30–14:30 第 1 题，14:45–16:15 第 2 题，19:00–20:15 第 3 题，20:15–21:00 整理依赖图、误差表和复跑命令。加题 21:00–21:25 学习配置，21:25–22:25 编程，22:25–22:30 交卷。</p>
 <p>Ubuntu 已装 PyTorch 的 CPU 环境即可完成主卷。各题独立，从空目录保存对应文件。主卷每题均用 FP32，atol=1e-6、rtol=1e-5，判定 |实测−参考| ≤ atol + rtol × |参考|。记录 Python、torch 版本、设备和复跑命令。环境问题单列首条报错及复测办法。</p>
 <p class="description">点击“开始本题”后可以填写，换题自动暂停。学习和配置用时在页末分开记，超时不扣分。提交实际代码、命令和输出，环境阻塞单列，注明已跑到哪一步。两部分共用草稿。</p>
 <p class="description">主卷、加题分别按百分制计分。明确写“不做了”“跳过”或“到此结束”即结项，无需补交。仅有结束说明免计该题，有实质作答按已有证据评分。各部分列出完成题数、计分得分与满分后各自折算，整部分免计分时只记完成。</p>
 <noscript>请启用 JavaScript 以计时、填写和导出。</noscript>
 </header>
-<aside class="lesson" id="learn1"><p class="kicker">主卷 · 01</p><h2>逐行做 RMSNorm</h2><p>每行代表一个 token。先对最后一维的平方取均值，加 ε 后开方，整行共用这个分母，最后逐通道乘权重。RMSNorm 不减均值。例中两行方向一致，第二行幅值翻倍，观察归一化后的差距。</p><div class="snippet"><div class="file"><b>demo1.py</b><button type="button" data-file="demo1.py">保存代码</button></div><pre>import torch
-x = torch.tensor([[3.,4.],[6.,8.]])
-print(x.square().mean(-1, keepdim=True))
-print(torch.nn.RMSNorm(2, eps=1e-6, elementwise_affine=False)(x))</pre></div><p>示例命令　<code>python3 demo1.py，正式用 python3 q1.py</code></p><p>官方资料　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.RMSNorm.html">RMSNorm</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.isclose.html">isclose</a></p></aside>
-<article id="q1" data-minutes="45"><p class="meta">第 1 题 · 30 分 · 建议 45 分钟</p><h3>逐行做 RMSNorm</h3><ol><li>输入为 [批次 1,T 个 token,4 通道]，w 为通道权重。只用基础张量运算实现 y，保留分母的末维，打印分母形状、零行结果以及两种长度的最大绝对误差。解释零行为什么有限。</li><li>写通用检查器，按行优先取首个不满足 isclose 的完整坐标，打印实测值、参考值和绝对误差，整表断言使用同一容差。T=2 时先测正常值，再在 y 的副本 [0,1,3] 加 0.25，再单独换到 [0,0,2] 加 0.25。禁止写死报告坐标。</li><li>捕获并记录两次预期的断言失败，保留原输出。恢复后重测 T=2，再跑 T=5。交脚本和完整日志。</li></ol><div class="snippet"><div class="file"><b>q1.py</b><button type="button" data-file="q1.py">保存代码</button></div><pre>import torch
-w = torch.tensor([1., .5, -1., 2.])
+<aside class="lesson" id="learn1"><p class="kicker">主卷 · 01</p><h2>谁共用同一个分母？</h2>
+<p>RMSNorm 先把一组通道的平方取均值，加上 ε 后开方。每个值除以这组的分母，再乘对应通道的权重。它不减均值。输入形状为 [B,T,H] 时，隐藏层通常按每个 token 的 H 个通道求一个分母。</p>
+<p>在 Qwen3 的注意力里，Q 和 K 投影后会拆成多个头。形状为 [B,T,头数,每头通道数] 时，Q 和 K 各自用一组权重，沿每个头的最后一维归一化。下面用 6 个数观察分组如何改变平方均值。试着先预测两次打印的形状。</p>
+<div class="snippet"><div class="file"><b>demo1.py</b><button type="button" data-file="demo1.py">保存代码</button></div><pre>import torch
+a = torch.tensor([[[1., 2., 3., 4., 5., 6.]]])
+for z in (a, a.reshape(1, 1, 2, 3)):
+    ms = z.square().mean(dim=-1, keepdim=True)
+    print(z.shape, ms.shape, ms)</pre></div>
+<p>运行示例　<code>python3 demo1.py</code>　运行作答脚本　<code>python3 q1.py</code></p>
+<p>官方资料　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.RMSNorm.html">RMSNorm</a>　·　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.rms_norm.html">函数式参考</a>　·　<a href="https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3/modeling_qwen3.py">Qwen3 源码，搜索 self.q_norm 和 self.k_norm</a></p></aside>
+<article id="q1" data-minutes="45"><p class="meta">第 1 题 · 30 分 · 建议 45 分钟</p><h3>整行与逐头 RMSNorm</h3>
+<ol><li>取同一份合成数据，一次视为隐藏状态 x，形状为 [1,T,4]，一次视为已拆头的 Q 投影 q，形状为 [1,T,2,2]。两种计算使用相同的逐通道系数。用基础张量运算分别实现整行和逐头 RMSNorm，保留分母的末维。仅在参考路径使用内置 RMSNorm。</li>
+<li>对 T=2 和 T=5 分别打印两个分母张量的形状、两个输出的形状和零行结果。把每个手写输出与它自己的参考做整表断言，按卷首容差报告最大绝对误差。解释零行为什么有限。</li>
+<li>把逐头输出还原成 [1,T,4]。选 T=2 下标为 1 的 token，打印整行分母和两个头的分母，再对比该 token 第 0 个通道的两种输出。说明即使权重相同，结果为何有差别。交代码、命令、日志与解释。</li></ol>
+<div class="snippet"><div class="file"><b>q1.py</b><button type="button" data-file="q1.py">保存代码</button></div><pre>import torch
+import torch.nn.functional as F
 eps = 1e-6
-norm = torch.nn.RMSNorm(4, eps=eps)
-with torch.no_grad():
-    norm.weight.copy_(w)
+head_w = torch.tensor([1., .5], dtype=torch.float32)
+row_w = head_w.repeat(2)
 for T in (2, 5):
     x = (torch.arange(T*4, dtype=torch.float32).reshape(1,T,4)-3)/4
     x[0,0] = 0
-    ref = norm(x).detach()
-    # TODO 手写归一化与统一检查器</pre></div>
-<p class="rubric">公式与广播 9，零行解释 4，通用首错与标量 8，两次失败及恢复、换长度复测 9。</p><div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div><label for="a1">源代码、命令、输出和分析</label><textarea id="a1" readonly spellcheck="false"></textarea></article>
+    q = x.reshape(1,T,2,2)
+    row_ref = F.rms_norm(x, (4,), row_w, eps)
+    head_ref = F.rms_norm(q, (2,), head_w, eps)
+    # TODO 分别手写两条路径，独立核对后再比较分组效果</pre></div>
+<p class="rubric">整行实现与权重广播 7 分，逐头实现与权重共享 8 分，双长度形状、断言及误差 7 分，零行解释 3 分，分母与通道对比 5 分。</p><div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div><label for="a1">源代码、命令、输出和分析</label><textarea id="a1" readonly spellcheck="false"></textarea></article>
 <aside class="lesson" id="learn2"><p class="kicker">主卷 · 02</p><h2>从投影追到残差</h2><p>今天从注意力残差相加后的隐藏状态 h 开始。先归一化得到 x，再并行计算 gate 和 up。SiLU(gate) 与 up 逐元素相乘得到 z，down 投影把通道数还原后才能加回 h。投影权重 W 按 [输出,输入] 存储。stride 表示某一维加一时跨过的元素数。</p><div class="snippet"><div class="file"><b>demo2.py</b><button type="button" data-file="demo2.py">保存代码</button></div><pre>import torch
 w = torch.arange(6.).reshape(3,2)
 a = torch.tensor([[2.,-1.]])
 print(w.shape, w.stride(), w.T.shape, w.T.stride())
-print(a @ w.T, torch.nn.functional.linear(a,w))</pre></div><p>示例命令　<code>python3 demo2.py，正式用 python3 q2.py</code></p><p>官方资料　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.linear.html">linear</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.stride.html">stride</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.silu.html">SiLU</a></p></aside>
+print(a @ w.T, torch.nn.functional.linear(a,w))</pre></div><p>示例命令　<code>python3 demo2.py</code>　运行作答程序　<code>python3 q2.py</code></p><p>官方资料　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.linear.html">linear</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.stride.html">stride</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.silu.html">SiLU</a></p></aside>
 <article id="q2" data-minutes="75"><p class="meta">第 2 题 · 45 分 · 建议 75 分钟</p><h3>从投影追到残差</h3><ol><li>这是可独立保存的 CPU 项目切片，权重为合成 FP32。手写 forward，按上面的数据流从 h 复算六个节点。用平方均值和 rsqrt 实现归一化，用二维 @ 做三次投影，用 a·sigmoid(a) 实现 SiLU。返回与 ref 同名的字典，恢复 [1,T,通道]，不得复用参考中间量。</li><li>画出依赖（可用箭头文本），标明分叉、合流与残差来源。对每个 T 列出三次 [M,K]@[K,N] 的 M/N/K，打印各权重转置前后 shape、stride，解释哪一维连续。</li><li>按依赖顺序逐节点检查形状和数值，逐项打印最大绝对误差并断言。另取 T=5 的最后一个 token，用 Python 标量循环独立点积复核 gate 第 3 个通道（下标 2），打印两侧值。交可复跑源文件、图、表和日志，说明尚不能覆盖哪些解码层环节。</li></ol><div class="snippet"><div class="file"><b>q2.py</b><button type="button" data-file="q2.py">保存代码</button></div><pre>import torch
 import torch.nn.functional as F
 def mat(n,k,s):
@@ -111,7 +122,7 @@ for T in (2,5):
 <aside class="lesson" id="learn3"><p class="kicker">主卷 · 03</p><h2>哪条投影先出错</h2><p>转置交换轴和步长。reshape 按逻辑顺序重新排形状，不能代替交换轴。两个矩阵即使形状相同，某个坐标也可能指向不同权重。定位时先按依赖检查输入与分支，再查合流点。</p><div class="snippet"><div class="file"><b>demo3.py</b><button type="button" data-file="demo3.py">保存代码</button></div><pre>import torch
 a = torch.arange(6).view(2,3)
 for b in (a.T, a.reshape(3,2)):
-    print(b, b.stride(), b[1,0].item())</pre></div><p>示例命令　<code>python3 demo3.py，正式用 python3 q3.py</code></p><p>官方资料　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.stride.html">stride</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.isclose.html">isclose</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.linear.html">linear</a></p></aside>
+    print(b, b.stride(), b[1,0].item())</pre></div><p>示例命令　<code>python3 demo3.py</code>　运行作答程序　<code>python3 q3.py</code></p><p>官方资料　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.stride.html">stride</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.isclose.html">isclose</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.linear.html">linear</a></p></aside>
 <article id="q3" data-minutes="40"><p class="meta">第 3 题 · 25 分 · 建议 40 分钟</p><h3>哪条投影先出错</h3><ol><li>x 是 T 行、每行 3 通道的输入，A、B 分别存两路输出权重。T=2 先运行故障版。打印每节点最大绝对误差，自动报告第一个失败节点、首错行列、两侧值和容差，不能只检查最终 z。</li><li>列出故障矩阵和正确视图的形状与步长，用一处权重坐标和一个输出点积解释偏差如何传到合流点。</li><li>保留故障函数，另写修复版，T=2 和 5 分别对四个节点做整表断言。交代码、故障与修复日志。</li></ol><div class="snippet"><div class="file"><b>q3.py</b><button type="button" data-file="q3.py">保存代码</button></div><pre>import torch
 import torch.nn.functional as F
 A = torch.tensor([[1.,2.,3.],[-2.,1.,0.]])
@@ -137,7 +148,7 @@ int main(){
     std::cout &lt;&lt; ready.top() &lt;&lt; ' ';
     ready.pop(); ready.push(2);
     std::cout &lt;&lt; ready.top() &lt;&lt; '\n';
-}</pre></div><p>示例命令　<code>g++ -std=c++17 -O2 demo4.cpp -o demo &&amp; ./demo，正式用 g++ -std=c++17 -O2 q4.cpp -o schedule &&amp; ./schedule &lt; case.txt（每次将一例写入 case.txt）</code></p><p>官方资料　<a href="https://learn.microsoft.com/en-us/cpp/standard-library/priority-queue-class?view=msvc-170">Microsoft C++ priority_queue</a></p></aside>
+}</pre></div><p>示例命令　<code>g++ -std=c++17 -O2 demo4.cpp -o demo &&amp; ./demo</code>　运行作答程序　<code>g++ -std=c++17 -O2 q4.cpp -o schedule &&amp; ./schedule &lt; case.txt</code>（每次将一例写入 case.txt）</p><p>官方资料　<a href="https://learn.microsoft.com/en-us/cpp/standard-library/priority-queue-class?view=msvc-170">Microsoft C++ priority_queue</a></p></aside>
 <article id="q4" data-minutes="60"><p class="meta">独立加题 · 100 分 · 建议 60 分钟</p><h3>给编译任务排执行顺序</h3><ol><li>仅用 C++17。标准输入首行 n m，随后 m 行 u v。1≤n≤200000，0≤m≤400000，编号 0 到 n−1，允许重边和自环，重边逐条登记和解除。无环时输出一行字典序最小的完整顺序，编号用空格分隔。有环只输出 CYCLE。目标时间 O(m+n log n)，空间 O(n+m)。</li><li>逐例运行下面的独立输入（斜线代表换行），交实际输出。① 5 3 / 0 3 / 1 2 / 2 3 → 0 1 2 3 4。② 4 2 / 1 2 / 2 1 → CYCLE。③ 3 3 / 2 0 / 2 0 / 0 1 → 2 0 1。④ 1 1 / 0 0 → CYCLE。⑤ 3 0 → 0 1 2。</li><li>再用 C++ 生成 200000 个节点的链 i→i+1，验证输出数量、首尾和每对相邻编号。解释为什么普通 FIFO 可能在例①出错，为什么输出不足 n 项能判环，并分析复杂度。交源码、编译命令、用例日志与解释。</li></ol><div class="snippet"><div class="file"><b>q4.cpp</b><button type="button" data-file="q4.cpp">保存代码</button></div><pre>#include &lt;iostream&gt;
 #include &lt;vector&gt;
 #include &lt;queue&gt;
