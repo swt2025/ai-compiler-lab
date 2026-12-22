@@ -207,7 +207,8 @@ def blank(shape):
     buf = torch.full((shape[0]*shape[1]+8,),-777.,device="cuda",dtype=torch.float32)
     return buf,buf[:-8].view(shape)
 
-with torch.cuda.stream(torch.cuda.Stream()) as s:
+s = torch.cuda.Stream()
+with torch.cuda.stream(s):
     for shape in [(1,1),(2,128),(3,131)]:
         n = shape[0]*shape[1]
         i = torch.arange(n,dtype=torch.float32).reshape(shape)
