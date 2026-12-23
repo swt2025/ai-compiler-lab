@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-12-23 · 第 3 周 · 把注意力与前馈接成一个解码层</title>
+<style>
+:root{color-scheme:light;--ink:#192e32;--muted:#496066;--teal:#006459;--line:#ccd9d4;--paper:#fffefa}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif;background:#f3f5ef;color:var(--ink)}
+main{max-width:860px;margin:auto;padding:38px 24px 76px}
+header,article,aside,footer{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:16px 0}
+header{border-top:6px solid var(--teal)}
+h1,h2,h3{line-height:1.35;margin:0 0 12px}h1{font-size:clamp(25px,5vw,40px)}
+h2{font-size:23px}h3{font-size:19px}p{margin:8px 0}ol{padding-left:1.65em}a{color:var(--teal);text-underline-offset:.2em}
+.meta,.rubric,.clock,.description{color:var(--muted);font-size:14px}.meta{font-weight:700;margin:0 0 8px}
+.lesson{background:#e9f3ee}.lesson p:last-child{margin-bottom:0}
+pre,code,textarea{font-family:ui-monospace,Consolas,monospace}
+code{font-size:.95em;background:#eff2ed;border-radius:3px;padding:0 3px}
+main{overflow-wrap:anywhere}
+li+li{margin-top:.4em}
+nav{display:flex;gap:8px 22px;flex-wrap:wrap;margin:12px 0}
+nav a{font-weight:600}
+pre{white-space:pre-wrap;background:#edf1ed;padding:12px;border-radius:6px;line-height:1.5}
+textarea{width:100%;min-height:220px;resize:vertical;display:block;padding:10px;border:1px solid #839892;border-radius:6px;color:var(--ink);background:white;font-size:15px;line-height:1.55}
+textarea:read-only{background:#f5f6f3}label{font-weight:650;display:block;margin:12px 0 4px}
+button{border:1px solid var(--teal);border-radius:6px;background:var(--teal);color:white;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.secondary{color:var(--teal);background:transparent}button:disabled{opacity:.6;cursor:default}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #a95b00;outline-offset:2px}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.clock{font-variant-numeric:tabular-nums}.late{color:#943a17}
+@media(max-width:500px){main{padding:12px 10px 36px}header,article,aside,footer{padding:16px}}
+@media print{body,main{background:white}main{padding:0;max-width:none}button,footer .description{display:none}header,article,aside,footer{border:0;border-radius:0}textarea{border:0}}
+.study-times{display:flex;flex-wrap:wrap;gap:8px 24px}.study-times label{margin-top:4px}.study-times input{width:6em;font:inherit;padding:5px;border:1px solid #839892;border-radius:5px}.rubric{border-left:3px solid var(--teal);padding-left:9px}
+details{padding:12px 15px;background:#faf4e5;border:1px solid #eadbb5;border-radius:8px;margin:14px 0}summary{cursor:pointer;font-weight:650;color:#70470c}aside,article,footer{scroll-margin-top:18px}pre{overflow-wrap:anywhere;font-size:.935rem}pre::selection{background:#b4dec7}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.stats div{border-left:4px solid var(--teal);background:#e7f2ed;border-radius:0 9px 9px 0;padding:12px 16px}
+.stats div+div{border-color:#b57417;background:#f8edda}
+.stats b{display:block;font-size:18px}
+.stats span{font-size:14px}
+.kicker{color:var(--teal);font-size:14px;letter-spacing:.08em;font-weight:700}
+pre{font-size:14px;tab-size:4;line-height:1.55}
+.snippet{margin:16px 0 18px}
+.snippet pre{margin:0;border-radius:0 0 7px 7px}
+.file{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:7px 12px;background:#203d40;color:white;border-radius:7px 7px 0 0}
+.file button{font-size:13px;background:transparent;border-color:#91b8b7;padding:4px 9px;color:#fff}
+.file button:hover{background:#34615b}
+.file b{font:600 14px ui-monospace,Consolas,monospace}
+#learn4{background:#fcf4e6;border-top:5px solid #ab620f}
+#q4{border-top:5px solid #ab620f}
+#q4 .meta,#learn4 .kicker{color:#774400}
+#q4 .timer{background:#784516;border-color:#784516}
+#q4 .rubric{border-color:#ab620f}
+h4{font-size:17px;margin:20px 0 5px}
+#summary{font-weight:650;color:#004c44;white-space:pre-line}
+.step{border-left:3px solid #a36916;padding:7px 12px;background:#fff9ee}
+#finish h3{font-size:16px;margin:16px 0 4px}
+@media(max-width:620px){.stats{grid-template-columns:1fr}pre{font-size:13px}h2{font-size:21px}}
+@media print{.file{color:#222}.snippet pre{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+
+<header><div class="kicker">2026-12-23　/　周三　/　第 3 周 · 03</div>
+<h1>把注意力与前馈接成一个解码层</h1><p>同样形状的张量，接错一条旁路会怎样？今天用两个长度核对完整前向，并把误差追到第一次出现的位置。</p>
+<div class="stats"><div><b>主卷　3 题　100 分</b><span>4.5 小时，正式答题 180 分钟</span></div><div><b>每日加题第 6 次　100 分</b><span>Python 另计 90 分钟，正式答题 60 分钟</span></div></div>
+<nav><a href="#learn1">1　组装一个完整解码层</a><a href="#learn2">2　定位一条接错的残差</a><a href="#learn3">3　核对权重与矩阵乘的对应关系</a><a href="#learn4">加题　显存预算下保留哪些缓存</a><a href="#finish">保存与交卷</a></nav>
+<p>北京时间　13:30–15:30 完整层，15:45–17:05 残差定位，19:00–20:10 权重核对与项目归档。加题 20:20–20:45 学习配置，20:45–21:45 独立编程，21:45–21:50 一次交卷。</p>
+<p>Ubuntu，Python 3。主卷 CPU PyTorch 2.4+、FP32、合成权重，不需联网或旧作业。每题从空目录开始，提交源码、命令、软件版本、设备、日志与解释。主卷各题检查形状后用 torch.testing.assert_close(actual,ref,atol=1e-6,rtol=1e-5)，按相同容差定位首错，打印最大绝对误差。故障路径保留失败证据，不中断其余测试。</p>
+<p class="description">点击“开始本题”后可以填写，换题自动暂停。学习和配置用时在页末分开记，超时不扣分。提交实际代码、命令和输出，环境阻塞单列，注明已跑到哪一步。两部分共用草稿。</p>
+<p class="description">主卷、加题分别按百分制计分。明确写“不做了”“跳过”或“到此结束”即结项，无需补交。仅有结束说明免计该题，有实质作答按已有证据评分。各部分列出完成题数、计分得分与满分后各自折算，整部分免计分时只记完成。</p>
+<noscript>请启用 JavaScript 以计时、填写和导出。</noscript>
+</header>
+<aside class="lesson" id="learn1"><p class="kicker">主卷 · 01</p><h2>组装一个完整解码层</h2><p>一个解码层有两条残差连接。先把注意力输出加回原输入，得到 h。再把前馈输出加回 h。归一化只作用于分支输入，别覆盖旁路。下例把两个分支缩成标量运算，观察把第二条旁路接错后，形状能否暴露问题。</p><div class="snippet"><div class="file"><b>demo1.py</b><button type="button" data-file="demo1.py">保存代码</button></div><pre>import torch
+x = torch.tensor([[1.,-2.]])
+h = x + .5*x
+branch = h.square()
+print(h+branch, x+branch)</pre></div>
+<p>示例　<code>python3 demo1.py</code>　实作　<code>python3 q1.py</code></p>
+<p>官方资料　<a href="https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py">Qwen3 源码</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html">SDPA</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.linear.html">linear</a></p></aside>
+<article id="q1" data-minutes="90"><p class="meta">主卷第 1 题 · 45 分 · 建议 90 分钟</p><h3>组装一个完整解码层</h3><ol><li>本题用固定合成权重，省略 batch 轴。T 是 token 数，隐藏宽 8，每头宽 4，查询 4 头、键值各 2 头，前馈宽 12。W 按 [输出,输入] 存放，所有投影无偏置。RMS(a,w)=a·rsqrt(mean(a²,末轴)+1e-6)·w。Q、K 在拆头后逐头归一化，V 不归一化。位置 t 从 0 起，前半与后半通道配对，频率为 1 和 0.01。每对 (u,v) 旋转为 (u cosθ−v sinθ,v cosθ+u sinθ)，θ=t×频率。查询头 j 用键值头 j//2，分数为点积除以 2，未来位置在 softmax 前置为负无穷。</li><li>用基础张量运算独立写 layer(x,W)。投影用 @，手写归一化、旋转、分组因果注意力和 a·sigmoid(a)。可用 softmax。返回与下方参考同名的 15 个节点。不得在被测路径调用参考函数、F.linear、F.rms_norm、SDPA、F.silu 或读取参考中间量。</li><li>对 T=3、7 分别打印每个节点的形状、最大绝对误差和断言结果。画出完整数据流，标明两条旁路、门控分叉和合流。保存可独立复跑的 q1.py 和双长度日志，注明验证范围。</li></ol><div class="snippet"><div class="file"><b>q1.py</b><button type="button" data-file="q1.py">保存代码</button></div><pre>import torch
+import torch.nn.functional as F
+torch.manual_seed(2301)
+W = {k:torch.randn(n,m)/m**.5 for k,n,m in [
+    ('q',16,8),('k',8,8),('v',8,8),('o',8,16),
+    ('g',12,8),('u',12,8),('d',8,12)]}
+for k,n in [('in',8),('qn',4),('kn',4),('post',8)]:
+    W[k] = torch.linspace(.8,1.2,n)
+
+def oracle(x,W):
+    T = len(x)
+    def rms(y,k):
+        return F.rms_norm(y,(y.size(-1),),W[k],1e-6)
+    a = rms(x,'in')
+    def heads(k):
+        return F.linear(a,W[k]).view(T,-1,4).transpose(0,1)
+    q,k,v = rms(heads('q'),'qn'),rms(heads('k'),'kn'),heads('v')
+    angle = torch.outer(torch.arange(T).float(),torch.tensor([1.,.01]))
+    def rotate(y):
+        u,v = y.chunk(2,-1)
+        return y*angle.cos().repeat(1,2)+torch.cat((-v,u),-1)*angle.sin().repeat(1,2)
+    qr,kr = rotate(q),rotate(k)
+    ctx = torch.stack([F.scaled_dot_product_attention(
+        qr[i:i+1],kr[i//2:i//2+1],v[i//2:i//2+1],
+        is_causal=True,dropout_p=0.)[0] for i in range(4)])
+    att = F.linear(ctx.transpose(0,1).reshape(T,16),W['o'])
+    h = x+att
+    b = rms(h,'post')
+    g,u = F.linear(b,W['g']),F.linear(b,W['u'])
+    z = F.silu(g)*u
+    d = F.linear(z,W['d'])
+    return dict(a=a,q=q,k=k,v=v,qr=qr,kr=kr,ctx=ctx,att=att,
+                h=h,b=b,g=g,u=u,z=z,d=d,out=h+d)
+# TODO 定义 layer(x,W)，返回与 oracle 相同的键
+for T in (3,7):
+    x = torch.randn(T,8)
+    ref = oracle(x,W)
+    # TODO 逐节点对照</pre></div>
+
+<p class="rubric">输入与 Q/K 归一化和投影 8，旋转与分组因果注意力 12，拼头及两条旁路 6，前馈计算 6，双长度逐节点对照 9，依赖图及结论范围 4。</p><div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div><label for="a1">提交源码、命令、实际输出与分析</label><textarea id="a1" readonly spellcheck="false"></textarea></article>
+<aside class="lesson" id="learn2"><p class="kicker">主卷 · 02</p><h2>定位一条接错的残差</h2><p>末端误差只能说明某处发生了偏差。按依赖顺序比较输入、分支和合流结果，能把排查范围缩到两个相邻检查点。若相邻节点有不同前驱，需核对各自读了谁。先用一个短例子看怎样从布尔矩阵提取坐标。</p><div class="snippet"><div class="file"><b>demo2.py</b><button type="button" data-file="demo2.py">保存代码</button></div><pre>import torch
+a = torch.tensor([[2.,4.],[1.,3.]])
+b = a.clone()
+b[1,0] += .5
+bad = ~torch.isclose(b,a,atol=1e-6,rtol=1e-5)
+print(bad.nonzero()[0].tolist())</pre></div>
+<p>示例　<code>python3 demo2.py</code>　实作　<code>python3 q2.py</code></p>
+<p>官方资料　<a href="https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py">Qwen3 源码</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.linear.html">linear</a></p></aside>
+<article id="q2" data-minutes="50"><p class="meta">主卷第 2 题 · 30 分 · 建议 50 分钟</p><h3>定位一条接错的残差</h3><ol><li>本题独立回放注意力出口。x 是层输入，p 是已完成输出投影的注意力分支，h=x+p。前馈分支输入 b 是 h 的 RMSNorm，g、u 分别由 G、U 投影，z=SiLU(g)×u，d 为 D 的输出，out=h+d。以下候选实现有一处接线错误。</li><li>T=3 先保留故障版，按给定顺序检查各节点形状、最大绝对误差和是否通过。自动找出首个不合格节点及行优先的首错坐标，打印实测、参考、差值与容差。解释为什么只查投影输出会漏报。</li><li>在原函数之外给出修复版。固定 T=3 输入复测，再换 T=7，对全部节点断言。另用 p 全零的 T=3 样本测试原故障版，解释这种输入能否暴露错误。交两版代码和四组日志。</li></ol><div class="snippet"><div class="file"><b>q2.py</b><button type="button" data-file="q2.py">保存代码</button></div><pre>import torch
+import torch.nn.functional as F
+torch.manual_seed(2302)
+G,U,D = torch.randn(6,4)/2,torch.randn(6,4)/2,torch.randn(4,6)/3
+names = 'h b g u z d out'.split()
+def reference(x,p):
+    h = x+p
+    b = F.rms_norm(h,(4,),eps=1e-6)
+    g,u = F.linear(b,G),F.linear(b,U)
+    z = F.silu(g)*u
+    d = F.linear(z,D)
+    return h,b,g,u,z,d,h+d
+def candidate(x,p):
+    h = x+p
+    b = h*torch.rsqrt(h.square().mean(-1,True)+1e-6)
+    g,u = b@G.T,b@U.T
+    z = g*g.sigmoid()*u
+    d = z@D.T
+    return h,b,g,u,z,d,x+d
+for T in (3,7):
+    x,p = torch.randn(T,4),torch.randn(T,4)/3
+    # TODO 检查原版、修复版和零分支对照</pre></div>
+
+<p class="rubric">逐节点检查 7，首错坐标及两侧值 6，接线解释 4，修复和两种长度复测 8，零分支实验 5。</p><div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div><label for="a2">提交源码、命令、实际输出与分析</label><textarea id="a2" readonly spellcheck="false"></textarea></article>
+<aside class="lesson" id="learn3"><p class="kicker">主卷 · 03</p><h2>核对权重与矩阵乘的对应关系</h2><p>检查点里每个投影有一个名字。只检查形状分不清 gate 和 up，它们的尺寸相同，经过 SiLU 的路径却只有一条。把名字、物理步长和数值一起核对。线性投影写作 [M,K]@[K,N]，权重通常存为 [N,K]。下面观察转置视图是否复用存储。</p><div class="snippet"><div class="file"><b>demo3.py</b><button type="button" data-file="demo3.py">保存代码</button></div><pre>import torch
+w = torch.arange(12.).reshape(3,4)
+print(w.stride(),w.T.stride(),w.data_ptr()==w.T.data_ptr())</pre></div>
+<p>示例　<code>python3 demo3.py</code>　实作　<code>python3 q3.py</code></p>
+<p>官方资料　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.stride.html">stride</a>　<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.linear.html">linear</a>　<a href="https://huggingface.co/Qwen/Qwen3-1.7B/blob/main/config.json">Qwen3-1.7B 配置</a>　<a href="https://huggingface.co/docs/safetensors/en/index">Safetensors</a>　<a href="https://huggingface.co/Qwen/Qwen3-1.7B/tree/main">权重目录</a></p></aside>
+<article id="q3" data-minutes="40"><p class="meta">主卷第 3 题 · 25 分 · 建议 40 分钟</p><h3>核对权重与矩阵乘的对应关系</h3><ol><li>用下面的缩小版检查点独立验证第 0 层前馈投影。x 已归一化。按键名取权重，用二维 @ 实现 gate、up、z=SiLU(gate)×up 和 down。每个 T 打印三次投影的 M/N/K、权重转置前后形状及步长，对照四个参考张量。</li><li>仅在被测路径交换 gate 与 up 权重，比较交换前后的 z 和 down，说明形状检查为何不足。再将 gate 的转置换成 reshape(K,N)，单独报告首个异常投影及误差，恢复后双长度复测。</li><li>根据官方 Qwen3-1.7B 配置（隐藏宽 2048、前馈宽 6144），另列 T=3、7、batch=1 时真实尺寸的三组 M/N/K，标注为推导。交源码、对照表、日志，并分清实际读取了哪些文件。没有模型文件也能拿满分。</li></ol><div class="snippet"><div class="file"><b>q3.py</b><button type="button" data-file="q3.py">保存代码</button></div><pre>import torch
+import torch.nn.functional as F
+torch.manual_seed(2303)
+prefix = 'model.layers.0.mlp.'
+keys = [prefix+s+'_proj.weight' for s in ('gate','up','down')]
+state = dict(zip(keys,[torch.randn(n,k)/k**.5 for n,k in [(12,8),(12,8),(8,12)]]))
+for T in (3,7):
+    x = torch.randn(T,8)
+    g,u = [F.linear(x,state[key]) for key in keys[:2]]
+    z = F.silu(g)*u
+    ref = g,u,z,F.linear(z,state[keys[2]])
+    # TODO 按名字加载并独立计算；两个故障分开运行</pre></div>
+<details><summary>已有本地 Qwen3-1.7B 分片时如何核实（可选，不计分）</summary><p>安装 safetensors 后用 python3 inspect_real.py /本地快照路径 读取官方分片索引。记录快照提交、分片名、键、实际形状及类型。只读元数据不能证明完成真实前向。若另用真实权重和合成 x，仍要区分真实层输入与合成输入。</p><div class="snippet"><div class="file"><b>inspect_real.py</b><button type="button" data-file="inspect_real.py">保存代码</button></div><pre>import sys,json
+from pathlib import Path
+from safetensors import safe_open
+root = Path(sys.argv[1])
+index = json.loads((root/'model.safetensors.index.json').read_text())['weight_map']
+for name in ('gate','up','down'):
+    key = f'model.layers.0.mlp.{name}_proj.weight'
+    with safe_open(str(root/index[key]),framework='pt',device='cpu') as f:
+        a = f.get_slice(key)
+        print(index[key],key,a.get_shape(),a.get_dtype())</pre></div></details>
+<p class="rubric">键名与独立投影 5，三组尺寸和步长 5，双长度数值与恢复 5，两个反例 6，真实尺寸推导及证据范围 4。</p><div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div><label for="a3">提交源码、命令、实际输出与分析</label><textarea id="a3" readonly spellcheck="false"></textarea></article>
+<aside class="lesson" id="learn4"><p class="kicker">每日加题第 6 次 · Python 算法与工程编程</p><h2>显存预算下保留哪些缓存</h2><p>推理服务需要在固定显存内保留若干份不可拆分的缓存。每份最多保留一次，收益可相加。先看一个小工具如何从候选中挑出收益最高、同收益占用最小的记录。计分题需要你自己构造候选。</p><div class="snippet"><div class="file"><b>demo4.py</b><button type="button" data-file="demo4.py">保存代码</button></div><pre>rows = [(9,6),(9,5),(8,2)]  # (收益, 占用)
+print(max(rows,key=lambda p:(p[0],-p[1])))</pre></div>
+<p>示例　<code>python3 demo4.py</code>　实作　<code>python3 q4.py &lt; case.txt</code>（每次将一例写入 case.txt）</p>
+<p>官方资料　<a href="https://docs.python.org/zh-cn/3/library/itertools.html">itertools</a>　<a href="https://docs.python.org/zh-cn/3/library/functions.html#max">max</a></p></aside>
+<article id="q4" data-minutes="60"><p class="meta">独立加题 · 100 分 · 建议 60 分钟</p><h3>显存预算下保留哪些缓存</h3><ol><li>仅用 Python 3 标准库。标准输入第一行 n B，随后 n 行分别为一份缓存的整数大小 w（MiB）和预计节省时间 v（毫秒）。0≤n≤200，0≤B≤5000，1≤w≤10000，0≤v≤10⁹。每行是一份独立缓存，即使大小和收益相同也可各选一次。总大小不得超过 B，可全不选。输出一行两个整数，最大总收益和达到它的最小总大小。</li><li>设计一维动态规划。写清状态含义、初始化和容量遍历方向。要求 O(n·(B+1)) 时间、除输入外 O(B+1) 空间。解释为什么一份缓存不能在同一轮被重复选择。</li><li>独立用例（斜线换行）：① 3 7 / 4 9 / 3 7 / 5 12 → 16 7。② 1 6 / 3 8 → 8 3。③ 3 6 / 6 10 / 2 4 / 3 6 → 10 5。④ 2 0 / 1 9 / 2 1 → 0 0。⑤ 2 4 / 2 5 / 2 5 → 10 4。⑥ 0 8 → 0 0。</li><li>另写独立子集枚举参考，用 random.Random(23) 生成至少 100 组 n≤10、B≤20、w∈[1,12]、v∈[0,30] 的数据进行差分测试。再测 n=200、B=5000、每份 (25,10⁹)。交代码、六例实际输出、随机通过数、规模测试结果、复杂度和防重解释。</li></ol><div class="snippet"><div class="file"><b>q4.py</b><button type="button" data-file="q4.py">保存代码</button></div><pre>import sys
+def choose(items,B):
+    # items 中每项为 (w,v)，返回 (收益,占用)
+    raise NotImplementedError
+if __name__ == '__main__':
+    n,B = map(int,sys.stdin.readline().split())
+    items = [tuple(map(int,sys.stdin.readline().split())) for _ in range(n)]
+    print(*choose(items,B))</pre></div>
+
+<p class="rubric">状态与初始化 15，转移及防重 25，同收益和边界 15，六例各 3，枚举参考与随机对照 15，规模测试和复杂度 12。</p><div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div><label for="a4">提交源码、命令、实际输出与分析</label><textarea id="a4" readonly spellcheck="false"></textarea></article>
+<footer id="finish">
+<h2>保存与交卷</h2>
+<p>核查代码、终端输出和断言记录，分别填写两部分的学习和配置用时。两部分保存在同一个文件中。导出草稿可换设备续写。交卷时将只读的 <code>2026-12-23-交卷.html</code> 发回教学聊天。</p>
+<h3>主卷　/　100 分</h3>
+<div class="study-times">
+<label for="study-minutes">学习（分钟） <input id="study-minutes" type="number" min="0" step="1" placeholder="0"></label>
+<label for="setup-minutes">配置（分钟） <input id="setup-minutes" type="number" min="0" step="1" placeholder="0"></label>
+</div>
+<h3>每日加题　/　100 分</h3>
+<div class="study-times">
+<label for="extra-study">加题学习（分钟） <input id="extra-study" type="number" min="0" step="1" placeholder="0"></label>
+<label for="extra-setup">加题配置（分钟） <input id="extra-setup" type="number" min="0" step="1" placeholder="0"></label>
+</div>
+<p id="summary">主卷 0 / 3　·　加题 0 / 1</p>
+<div class="controls"><button type="button" class="secondary" id="draft">导出可续写草稿</button><button type="button" id="submit">导出交卷 HTML</button></div>
+<p id="message" role="status" class="description"></p>
+</footer>
+</main>
+<script type="application/json" id="sheet-data">null</script>
+<script>
+"use strict";
+(() => {
+  document.querySelectorAll("[data-file]").forEach(button => {
+    button.addEventListener("click", () => {
+      const code = button.closest(".snippet").querySelector("pre").textContent;
+      const url = URL.createObjectURL(new Blob([code + "\n"], { type: "text/plain;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = button.dataset.file;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    });
+  });
+  const storageKey = "ai-compiler-lab:worksheet:2026-12-23:v1";
+  const questions = Array.from(document.querySelectorAll("article[data-minutes]"));
+  const limits = questions.map(q => Number(q.dataset.minutes) * 60000);
+  const fields = questions.map(q => q.querySelector("textarea"));
+  const buttons = questions.map(q => q.querySelector("button.timer"));
+  const clocks = questions.map(q => q.querySelector(".clock"));
+  const summary = document.getElementById("summary");
+  const message = document.getElementById("message");
+  const minuteFields = ["study-minutes", "setup-minutes", "extra-study", "extra-setup"].map(id => document.getElementById(id));
+  const empty = () => ({
+    kind: "draft", id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+    extraMinutes: ["", "", "", ""], updated: Date.now(), active: -1, startedAt: 0,
+    times: questions.map(() => 0), answers: questions.map(() => "")
+  });
+  function parse(text) {
+    try {
+      const s = JSON.parse(text);
+      if (!s || !["draft","submission"].includes(s.kind) || typeof s.id !== "string") return null;
+      if (!Number.isFinite(s.updated) || !Number.isInteger(s.active) || s.active < -1 || s.active >= questions.length || !Number.isFinite(s.startedAt)) return null;
+      if (!Array.isArray(s.times) || s.times.length !== questions.length || !s.times.every(t => Number.isFinite(t) && t >= 0)) return null;
+      if (!Array.isArray(s.answers) || s.answers.length !== questions.length || !s.answers.every(a => typeof a === "string")) return null;
+      if (!Array.isArray(s.extraMinutes) || s.extraMinutes.length !== 4 || !s.extraMinutes.every(m => typeof m === 'string' && /^\d*$/.test(m))) return null;
+      return s;
+    } catch { return null; }
+  }
+  const embedded = parse(document.getElementById("sheet-data").textContent);
+  let saved = null;
+  let canStore = true;
+  try { saved = parse(localStorage.getItem(storageKey)); } catch { canStore = false; }
+  const savedIsNewer = saved && saved.kind === "draft" && (!embedded || (saved.id === embedded.id && saved.updated > embedded.updated));
+  const state = embedded?.kind === "submission" ? embedded : (savedIsNewer ? saved : embedded || empty());
+  const submitted = state.kind === "submission";
+  minuteFields.forEach((field, i) => {
+    field.value = state.extraMinutes[i];
+    field.readOnly = submitted;
+    field.addEventListener("input", () => {
+      if (submitted || !field.checkValidity()) return;
+      state.extraMinutes[i] = field.value === "" ? "" : String(Number(field.value));
+      storeDraft();
+    });
+  });
+  const pad = n => String(n).padStart(2, "0");
+  function duration(ms) {
+    const sec = Math.floor(ms / 1000);
+    return pad(Math.floor(sec / 60)) + ":" + pad(sec % 60);
+  }
+  function elapsed(i, now) {
+    return state.times[i] + (state.active === i ? Math.max(0, now - state.startedAt) : 0);
+  }
+  function pause(now) {
+    if (state.active >= 0) state.times[state.active] = elapsed(state.active, now);
+    state.active = -1;
+    state.startedAt = 0;
+  }
+  function storeDraft() {
+    state.updated = Date.now();
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      canStore = true;
+    } catch { canStore = false; }
+    message.textContent = canStore ? "草稿已保存在本浏览器。换设备前可导出草稿。" : "浏览器暂时无法保存草稿，请使用“导出可续写草稿”备份。";
+  }
+  function render() {
+    const now = Date.now();
+    const times = [0, 0], counts = [0, 0];
+    questions.forEach((q, i) => {
+      const ms = elapsed(i, now);
+      const group = i === questions.length - 1 ? 1 : 0;
+      times[group] += ms;
+      if (state.answers[i].trim()) counts[group]++;
+      fields[i].readOnly = submitted || state.active !== i;
+      buttons[i].hidden = submitted;
+      buttons[i].textContent = state.active === i ? "暂停本题" : state.times[i] ? "继续本题" : "开始本题";
+      const late = ms > limits[i];
+      clocks[i].textContent = "用时 " + duration(ms) + (late ? " · 超时 " + duration(ms - limits[i]) : " · 剩余 " + duration(limits[i] - ms));
+      clocks[i].classList.toggle("late", late);
+    });
+    summary.textContent = (submitted ? "交卷记录 · " : "") + "主卷已填写 " + counts[0] + " / 3 题 · 答题用时 " + duration(times[0])
+      + "\n加题已填写 " + counts[1] + " / 1 题 · 答题用时 " + duration(times[1]);
+    if (submitted) summary.textContent += " · 提交时间 " + new Date(state.updated).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false }) + "（东八区）";
+  }
+  questions.forEach((q, i) => {
+    fields[i].value = state.answers[i];
+    buttons[i].addEventListener("click", () => {
+      if (submitted) return;
+      const now = Date.now();
+      const switching = state.active !== i;
+      pause(now);
+      if (switching) { state.active = i; state.startedAt = now; }
+      storeDraft();
+      render();
+      if (switching) fields[i].focus();
+    });
+    fields[i].addEventListener("input", () => {
+      if (submitted || state.active !== i) return;
+      state.answers[i] = fields[i].value;
+      storeDraft();
+      render();
+    });
+  });
+  function exportFile(kind) {
+    if (submitted) return;
+    pause(Date.now());
+    storeDraft();
+    render();
+    for (const field of minuteFields) if (!field.reportValidity()) return;
+    const copy = { ...state, kind };
+    const root = document.documentElement.cloneNode(true);
+    root.querySelector("#sheet-data").textContent = JSON.stringify(copy)
+      .replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
+    root.querySelectorAll(".study-times input").forEach((field, i) => {
+      field.setAttribute("value", state.extraMinutes[i]);
+    });
+    root.querySelectorAll("textarea").forEach((field, i) => {
+      field.textContent = state.answers[i];
+      field.readOnly = true;
+    });
+    const blob = new Blob(["<!doctype html>\n", root.outerHTML], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "2026-12-23-" + (kind === "submission" ? "交卷" : "草稿") + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    message.textContent = kind === "submission" ? "已生成只读交卷文件。请把下载的 HTML 发给导师批改。" : "已生成可续写草稿，重新打开可继续答题。";
+  }
+  document.getElementById("draft").addEventListener("click", () => exportFile("draft"));
+  document.getElementById("submit").addEventListener("click", () => exportFile("submission"));
+  if (submitted) {
+    document.getElementById("draft").hidden = true;
+    document.getElementById("submit").hidden = true;
+    message.textContent = "这是一份只读交卷记录，可直接交给导师批改。";
+  } else if (!canStore) {
+    message.textContent = "本浏览器未开放草稿存储，请使用导出草稿备份。";
+  } else if (savedIsNewer || embedded) {
+    message.textContent = "已恢复草稿。";
+  }
+  render();
+  if (!submitted) setInterval(render, 1000);
+})();
+</script>
+</body>
+</html>
