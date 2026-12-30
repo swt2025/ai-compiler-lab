@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-12-30 · 第 4 周 · 从分歧步骤追到首错层</title>
+<style>
+:root{color-scheme:light;--ink:#192e32;--muted:#496066;--teal:#006459;--line:#ccd9d4;--paper:#fffefa}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif;background:#f3f5ef;color:var(--ink)}
+main{max-width:860px;margin:auto;padding:38px 24px 76px}
+header,article,aside,footer{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:16px 0}
+header{border-top:6px solid var(--teal)}
+h1,h2,h3{line-height:1.35;margin:0 0 12px}h1{font-size:clamp(25px,5vw,40px)}
+h2{font-size:23px}h3{font-size:19px}p{margin:8px 0}ol{padding-left:1.65em}a{color:var(--teal);text-underline-offset:.2em}
+.meta,.rubric,.clock,.description{color:var(--muted);font-size:14px}.meta{font-weight:700;margin:0 0 8px}
+.lesson{background:#e9f3ee}.lesson p:last-child{margin-bottom:0}
+pre,code,textarea{font-family:ui-monospace,Consolas,monospace}
+code{font-size:.95em;background:#eff2ed;border-radius:3px;padding:0 3px}
+main{overflow-wrap:anywhere}
+li+li{margin-top:.4em}
+nav{display:flex;gap:8px 22px;flex-wrap:wrap;margin:12px 0}
+nav a{font-weight:600}
+pre{white-space:pre-wrap;background:#edf1ed;padding:12px;border-radius:6px;line-height:1.5}
+textarea{width:100%;min-height:220px;resize:vertical;display:block;padding:10px;border:1px solid #839892;border-radius:6px;color:var(--ink);background:white;font-size:15px;line-height:1.55}
+textarea:read-only{background:#f5f6f3}label{font-weight:650;display:block;margin:12px 0 4px}
+button{border:1px solid var(--teal);border-radius:6px;background:var(--teal);color:white;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.secondary{color:var(--teal);background:transparent}button:disabled{opacity:.6;cursor:default}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #a95b00;outline-offset:2px}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.clock{font-variant-numeric:tabular-nums}.late{color:#943a17}
+@media(max-width:500px){main{padding:12px 10px 36px}header,article,aside,footer{padding:16px}}
+@media print{body,main{background:white}main{padding:0;max-width:none}button,footer .description{display:none}header,article,aside,footer{border:0;border-radius:0}textarea{border:0}}
+.study-times{display:flex;flex-wrap:wrap;gap:8px 24px}.study-times label{margin-top:4px}.study-times input{width:6em;font:inherit;padding:5px;border:1px solid #839892;border-radius:5px}.rubric{border-left:3px solid var(--teal);padding-left:9px}
+details{padding:12px 15px;background:#faf4e5;border:1px solid #eadbb5;border-radius:8px;margin:14px 0}summary{cursor:pointer;font-weight:650;color:#70470c}aside,article,footer{scroll-margin-top:18px}pre{overflow-wrap:anywhere;font-size:.935rem}pre::selection{background:#b4dec7}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.stats div{border-left:4px solid var(--teal);background:#e7f2ed;border-radius:0 9px 9px 0;padding:12px 16px}
+.stats div+div{border-color:#b57417;background:#f8edda}
+.stats b{display:block;font-size:18px}
+.stats span{font-size:14px}
+.kicker{color:var(--teal);font-size:14px;letter-spacing:.08em;font-weight:700}
+pre{font-size:14px;tab-size:4;line-height:1.55}
+.snippet{margin:16px 0 18px}
+.snippet pre{margin:0;border-radius:0 0 7px 7px}
+.file{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:7px 12px;background:#203d40;color:white;border-radius:7px 7px 0 0}
+.file button{font-size:13px;background:transparent;border-color:#91b8b7;padding:4px 9px;color:#fff}
+.file button:hover{background:#34615b}
+.file b{font:600 14px ui-monospace,Consolas,monospace}
+#learn4{background:#fcf4e6;border-top:5px solid #ab620f}
+#q4{border-top:5px solid #ab620f}
+#q4 .meta,#learn4 .kicker{color:#774400}
+#q4 .timer{background:#784516;border-color:#784516}
+#q4 .rubric{border-color:#ab620f}
+h4{font-size:17px;margin:20px 0 5px}
+#summary{font-weight:650;color:#004c44;white-space:pre-line}
+.step{border-left:3px solid #a36916;padding:7px 12px;background:#fff9ee}
+#finish h3{font-size:16px;margin:16px 0 4px}
+@media(max-width:620px){.stats{grid-template-columns:1fr}pre{font-size:13px}h2{font-size:21px}}
+@media print{.file{color:#222}.snippet pre{font-size:11px}}
+.agenda{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:16px 0}.agenda time{font-weight:650;font-variant-numeric:tabular-nums}.agenda a{text-decoration:none}.agenda a:hover{text-decoration:underline}.agenda .more{color:#874908}article h3{margin-top:8px}ol{padding-left:1.4em}pre{white-space:pre;overflow-x:auto}pre:focus-visible{outline:2px solid #006459}article label{font-size:15px}a.top{float:right;font-size:14px}.lesson{border-top:4px solid var(--teal)}details pre{white-space:pre-wrap;word-break:break-word}details li{padding-bottom:5px}@media(max-width:520px){.agenda{gap:8px;font-size:14px}article,aside{padding:14px}h1{font-size:25px}}@media print{pre{white-space:pre-wrap}}article h3{font-size:21px}.agenda a{padding-bottom:4px}.agenda time{align-self:start}.lesson .meta{margin-bottom:16px}.stage{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:14px 0}.stage b{padding:6px 12px;border:1px solid #bed6cc;border-radius:6px;background:white;font-size:14px}.stage span{color:#006459}.controls{padding-top:4px}.lesson h4{margin-top:18px}article li{margin-bottom:9px}article .rubric{margin-top:16px}.snippet{min-width:0}p code{overflow-wrap:anywhere}nav a{line-height:1.5}nav time{line-height:1.5}#top>.kicker:first-child{letter-spacing:.05em}
+</style>
+</head>
+<body>
+<main>
+
+<header id="top"><div class="kicker">2026-12-30　/　周三　/　第 4 周</div>
+<h1>从分歧步骤追到首错层</h1>
+<p>两条生成轨迹开始分岔时，先保存追加 token 之前的输入。用它重放前向，找出第一个变化的张量。再从矩阵地址、值的使用关系和缓存占用三个角度检查程序。</p>
+<div class="stats"><div><b>主卷　3 题　100 分</b><span>270 分钟，含正式答题 180 分钟</span></div><div><b>每日加题第 12 次　100 分</b><span>仅用 C++，另计 105 分钟，含答题 70 分钟</span></div></div>
+<div class="kicker">北京时间　/　点击题名进入讲解</div>
+<nav class="agenda"><time>13:30–15:30</time><a href="#learn1">01　Qwen3 分歧重放　·　45 分</a>
+<time>15:45–16:15</time><a href="#learn2">02　学习矩阵步长，配置 Triton</a>
+<time class="more">16:20–16:55</time><a class="more" href="#learn4">加题　学习 LRU，准备 C++ 环境</a>
+<time>19:00–19:50</time><a href="#q2">02　比较两种布局的 IR　·　30 分</a>
+<time>19:50–21:00</time><a href="#learn3">03　C++ 中间值寿命　·　25 分</a>
+<time class="more">21:00–22:10</time><a class="more" href="#q4">加题　字节预算 LRU　·　100 分</a></nav>
+<p>任选一题，从空目录开始。每题有单独的例子、起始文件和复跑命令。先运行示例，再开始计时。HTML 离线填写，代码在自己的 Ubuntu 环境中运行。查看官方资料需联网。<a href="#finish">记录用时与导出</a></p>
+<details><summary>今天需要哪些环境？</summary><p>第 1 题使用 CPU PyTorch 与 Transformers，默认无需下载预训练权重。第 2 题的步长试验可用 CPU，读取真实 IR 需要匹配 NVIDIA 驱动的 CUDA 版 PyTorch 与 Triton。第 3 题及加题可各自在空目录用 C++17 编译器完成。交卷前核对源码、版本、命令、原始日志和结论。</p></details>
+<p class="description">计时器只计正式答题。点“开始本题”即可填写，切换会暂停上一题，超时不扣分。中断先暂停并导出草稿。学习与配置另填在页末。每题交代码、命令、版本、实际输出与分析。受阻请贴报错和最后成功的步骤，区分 CPU、模拟、离线 IR 与 GPU 实测。</p><p class="description">主卷、加题分别按百分制计分。明确写“不做了”“跳过”或“到此结束”即结项，无需补交。仅有结束说明免计该题，有实质作答按已有证据评分。各部分列出完成题数、计分得分与满分后各自折算，整部分免计分时只记完成。</p>
+<noscript>请启用 JavaScript 以计时、填写和导出。</noscript>
+</header>
+<aside class="lesson" id="learn1"><a class="top" href="#top">目录 ↑</a><p class="kicker">主卷 · 01</p><h2>生成出现分歧，怎样找到出错的那一层？</h2><p class="meta">13:30–15:30　学习与配置 35 分钟，正式答题 85 分钟</p>
+<div class="stage"><b>冻结前缀</b><span>→</span><b>逐层重放</b><span>→</span><b>比较整行分数</b></div><p>假设两套程序读入同一段提示。在第 4 步，一个预测“河”，另一个预测“湖”。下一步它们读到的输入已经不同。只比较第 5 步的层输出，会把不同输入带来的差异也算进去。先把第 4 步追加前的 token ID 保存下来，重放这一次前向。</p>
+<p>这里有两个编号。步号表示已经做了多少次预测，层号表示同一次前向内部走到哪里。先找出第一个分数超差或 ID 不同的步骤，再用完全相同的前缀检查各层。两路都用各自预测的 ID 继续生成。只要有一步失败，就先停下排查。</p>
+<p>分数通过的条件是每个元素的绝对误差都不超过 atol + rtol × |参考值|。argmax 相同只能说明最高分的下标相同。下面这个小例子用 clone 留下输入快照，再演示如何从布尔张量提取首错坐标。</p><h4>先运行小例子</h4><div class="snippet"><div class="file"><b>demo1.py</b><button type="button" data-file="demo1.py">保存代码</button></div><pre>import torch
+a = torch.tensor([[1, 4, 7]])
+saved = a.clone()
+a[0, -1] = 0
+print("saved", saved, "now", a)
+ref = torch.tensor([[0.3, 0.2, 0.1]])
+got = ref.clone()
+got[0, 2] -= 0.1
+bad = ~torch.isclose(got, ref, atol=1e-5, rtol=1e-5)
+i = tuple(bad.nonzero()[0].tolist())
+print("first", i, got[i].item(), ref[i].item())
+print("id", got.argmax(-1), ref.argmax(-1))</pre></div><pre>python3 demo1.py</pre><p>官方资料　<a target="_blank" rel="noopener noreferrer" href="https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/models/qwen3/modeling_qwen3.py">Qwen3 源码（4.57.6）</a>　<a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/docs/transformers/v4.57.3/en/main_classes/model">模型保存与加载</a>　<a target="_blank" rel="noopener noreferrer" href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html#torch.nn.Module.register_forward_hook">PyTorch 前向钩子</a>　<a target="_blank" rel="noopener noreferrer" href="https://docs.pytorch.org/docs/2.15/generated/torch.isclose.html">接近判定</a></p></aside>
+<article id="q1" data-minutes="85"><p class="meta">主卷 · 01　/　45 分　/　限时 85 分钟</p><h3>生成出现分歧，怎样找到出错的那一层？</h3><ol><li>目标是把自己组装的完整前向放进生成循环。保存 q1.py 单独运行。脚本在 CPU 上创建四层随机小型 Qwen3，先写入临时目录再用 Transformers 重载。提示长度为 2 和 6，批量为 1，无填充，词表 43。用同一个重载模型的权重完成两路计算。记录种子、版本、两条 ID 和输出形状。</li>
+<li>补 trial。输入 ids 为 [1,T]。用 m.model.embed_tokens 查表，构造从 0 开始的 [1,T] 位置，按顺序调用给定的 block(x, layer, pos)，用 m.model.norm 和 m.lm_head.weight 完成归一化与词表投影。按顺序返回每层残差相加后的完整输出和 [1,T,V] 的 logits。被测路径不能调用 oracle、整个模型、整层 forward 或 generate。说明每步的最后位置由哪个值定义，接下来被谁使用。</li>
+<li>补 compare。两条提示分别跑 8 步，不提前终止、不用缓存。每步先检查两路完整前缀相同，再分别走 trial 和 oracle。取各自末位置的整行 logits 选最大分数对应的 ID 并追加。ID 精确比较，FP32 先验形状再用 atol=rtol=1e-5 检查。提交 16 行日志，包含提示编号、步号（从 1 起）、输入长度、两个 ID 和整行最大绝对误差。每次用实际输出做断言。</li>
+<li>在长提示第 4 步开启 inject。仅在第 3 层完成后，将该层最后一个 token 的隐藏向量全部取负，保存这个结果并送入下一层。程序须自动发现首个异常步，保存追加前的输入，重放两路前向，按层报告第一个超差节点、行优先首错坐标和两侧值。不能直接打印预设步号或层号当作检测结果。断言未报错也要视为注错测试失败。</li>
+<li>关掉故障，复测长提示，再用 [[1,11,12,8]] 跑 8 步。提交完整代码、命令、日志和对分歧的解释。若另有本地 Qwen3-1.7B 完整快照，可再使用脚本的路径入口，另记权重版本、分词结果、精度及实测范围。正式评分只需卷内小模型。</li></ol><p class="rubric">重载与自行组装前向 12 分，双提示独立生成与 16 步分数核对 13 分，同前缀重放和首错层证据 12 分，恢复、换输入和定义使用说明 8 分。</p><h4>独立起始代码</h4><p>运行环境为 Ubuntu、Python 3、CPU PyTorch 和 Transformers 4.57.6。oracle 通过钩子采集参考层输出，block 是可复用的单层计算。先直接运行脚本确认加载成功，再填写 TODO。可选快照入口仅用于真实文本提示，手写 ID 的换输入测试在默认模式做。</p><div class="snippet"><div class="file"><b>q1.py</b><button type="button" data-file="q1.py">保存代码</button></div><pre>import sys, tempfile, torch, transformers
+import torch.nn.functional as F
+from transformers import AutoTokenizer, Qwen3Config, Qwen3ForCausalLM
+
+torch.set_grad_enabled(False)
+torch.set_num_threads(1)
+torch.manual_seed(1230)
+print("CPU FP32", torch.__version__, transformers.__version__)
+def load(path):
+    return Qwen3ForCausalLM.from_pretrained(path, local_files_only=True,
+        attn_implementation="eager", dtype=torch.float32).eval()
+
+if len(sys.argv) == 1:
+    cfg = Qwen3Config(vocab_size=43, hidden_size=16, intermediate_size=32,
+        num_hidden_layers=4, num_attention_heads=4, num_key_value_heads=2,
+        head_dim=4, max_position_embeddings=64, rms_norm_eps=1e-6,
+        pad_token_id=0, bos_token_id=1, eos_token_id=None,
+        tie_word_embeddings=False)
+    with tempfile.TemporaryDirectory() as d:
+        init = Qwen3ForCausalLM(cfg).eval()
+        init.save_pretrained(d, safe_serialization=True)
+        m = load(d)
+        assert torch.equal(init.lm_head.weight, m.lm_head.weight)
+    prompts = [torch.tensor([[1, 3]]), torch.tensor([[1, 19, 8, 5, 4, 2]])]
+    print("random local checkpoint")
+else:
+    # 可选，完整的本地 Qwen3-1.7B 官方快照，不联网
+    root = sys.argv[1]
+    tok = AutoTokenizer.from_pretrained(root, local_files_only=True)
+    m = load(root)
+    prompts = [tok(s, return_tensors="pt", add_special_tokens=False).input_ids
+               for s in ("你好", "请解释矩阵乘法中归约维度的含义。")]
+    print("local snapshot", root)
+assert 0 &lt; prompts[0].size(1) &lt; prompts[1].size(1)
+layers = m.model.layers
+
+def oracle(ids):
+    states = []
+    def save(layer, args, out):
+        t = out[0] if isinstance(out, tuple) else out
+        states.append(t.detach().clone())
+    hooks = [layer.register_forward_hook(save) for layer in m.model.layers]
+    try:
+        logits = m(input_ids=ids, use_cache=False).logits
+    finally:
+        for h in hooks:
+            h.remove()
+    assert len(states) == len(layers)
+    return states + [logits]
+
+# 可复用的单层。这里只接受批量为 1 的无填充输入
+def block(x, layer, pos):
+    t = x.size(1)
+    a, s = layer.input_layernorm(x), layer.self_attn
+    c, d = m.model.rotary_emb(a, pos)
+    def heads(proj):
+        return proj(a).view(1, t, -1, s.head_dim).transpose(1, 2)
+    def rotate(v):
+        l, r = v.chunk(2, dim=-1)
+        return v*c[:, None] + torch.cat((-r, l), -1)*d[:, None]
+    groups = m.config.num_attention_heads // m.config.num_key_value_heads
+    q = rotate(s.q_norm(heads(s.q_proj)))
+    k = rotate(s.k_norm(heads(s.k_proj))).repeat_interleave(groups, dim=1)
+    v = heads(s.v_proj).repeat_interleave(groups, dim=1)
+    ctx = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+    h = x + s.o_proj(ctx.transpose(1, 2).reshape(1, t, -1))
+    b, ff = layer.post_attention_layernorm(h), layer.mlp
+    return h + ff.down_proj(F.silu(ff.gate_proj(b))*ff.up_proj(b))
+
+
+def trial(ids, inject=False):
+    # TODO 全前缀前向，返回 [第1层输出, ..., 最后一层输出, 全位置logits]
+    # inject 为真时，在第3层之后翻转最后位置的符号，记录并传给下一层
+    raise NotImplementedError
+
+def compare(prompt, fault_step=None):
+    # TODO 两路分别维护前缀，保存每步记录，首次超差时用当步输入重放
+    raise NotImplementedError
+
+if __name__ == "__main__":
+    for p in prompts:
+        print(p.tolist(), len(layers), oracle(p)[-1].shape)
+    # TODO 正常两组、长提示故障、恢复、换输入</pre></div><h4>Ubuntu 复跑命令</h4><pre>python3 -m pip install "transformers==4.57.6"
+python3 demo1.py
+python3 q1.py
+# 可选，已有本地快照且内存足够时再执行。真实权重另记
+# python3 q1.py /path/to/Qwen3-1.7B</pre><div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div><label for="a1">提交源码、命令、实际输出与分析</label><textarea id="a1" readonly spellcheck="false" placeholder="开始计时后填写。可单独写明跳过或结项。"></textarea><p class="description"><a href="#top">返回目录</a>　·　<a href="#finish">保存与交卷</a></p></article>
+<aside class="lesson" id="learn2"><a class="top" href="#top">目录 ↑</a><p class="kicker">主卷 · 02</p><h2>同一份权重，两种地址计算</h2><p class="meta">15:45–16:15　学习与环境配置　·　19:00–19:50　正式答题</p>
+<div class="stage"><b>逻辑坐标</b><span>→</span><b>元素偏移</b><span>→</span><b>加载与点积</b></div><p>前馈投影可以写成 A[M,K] × B[K,N]。权重文件通常按 W[N,K] 存，B 是 W 的转置。把 B 变成连续副本不会改变 B[k,n] 的数值，却会改变它在底层存储中的位置。指向 B 首元素的指针加 k×SK+n×SN 就能取到它，SK、SN 是按元素计的步长。</p>
+<p>在下面的例子里，先按坐标读同一个元素，再比较它相对各自存储起点的偏移。指针若已经指向视图的第一个元素，就不要再叠加 storage_offset。这里所有输入的 storage_offset 都为 0。</p>
+<p>读 IR 时，从 B 的指针运算往后追，到掩码加载和点积为止。TTIR 展示计算，TTGIR 还会显示线程布局等信息。编译器可能重写乘加或消去乘 1。比较操作数和数据依赖更可靠。连续地址有利于合并访问，真实访存和耗时还取决于线程映射与硬件。</p><h4>先运行小例子</h4><div class="snippet"><div class="file"><b>demo2.py</b><button type="button" data-file="demo2.py">保存代码</button></div><pre>import torch
+w = torch.arange(6).reshape(2, 3)
+v = w.t()
+p = v.contiguous()
+for x in (v, p):
+    print(x.tolist(), x.stride(), x.storage_offset())
+    i, j = 1, 0
+    offset = x.storage_offset()+i*x.stride(0)+j*x.stride(1)
+    print("value", x[i, j].item(), "offset", offset)
+assert torch.equal(v, p)</pre></div><pre>python3 demo2.py</pre><p>官方资料　<a target="_blank" rel="noopener noreferrer" href="https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.stride.html">PyTorch 步长</a>　<a target="_blank" rel="noopener noreferrer" href="https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html">Triton 矩阵乘</a>　<a target="_blank" rel="noopener noreferrer" href="https://triton-lang.org/main/python-api/generated/triton.language.load.html">带掩码加载</a>　<a target="_blank" rel="noopener noreferrer" href="https://triton-lang.org/main/python-api/generated/triton.language.dot.html">Triton 点积</a>　<a target="_blank" rel="noopener noreferrer" href="https://github.com/triton-lang/triton/blob/main/third_party/nvidia/backend/compiler.py">NVIDIA 编译阶段</a>　<a target="_blank" rel="noopener noreferrer" href="https://github.com/triton-lang/triton/blob/main/python/triton/compiler/compiler.py">Triton 编译产物</a>　<a target="_blank" rel="noopener noreferrer" href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#coalesced-access-to-global-memory">NVIDIA 内存访问</a></p></aside>
+<article id="q2" data-minutes="50"><p class="meta">主卷 · 02　/　30 分　/　限时 50 分钟</p><h3>同一份权重，两种地址计算</h3><ol><li>运行 q2.py --cpu。A 为 [16,K]，连续 W 为 [16,K]。view 和 packed 的逻辑形状都是 [K,16]。K 取 35 和 32。列出两路步长、K 循环次数、末轮有效 k 和需屏蔽的 k。用 W 的一维存储与 packed 的一维存储分别按偏移手算输出 [3,7] 的点积。不要把 view 先 flatten 后冒充原始存储。逐项对照 F.linear 给出的参考。</li>
+<li>反例只在 CPU 上做。把连续 W 的物理顺序误当作连续 [K,16]，求出错误输出。两组分别报告最大误差、首错坐标及两侧值。恢复真实步长，核对整张输出。输入为 FP16 小整数，累加 FP32，本题 atol=rtol=0，必须检查形状和全部元素。</li>
+<li>在 K=35 时，假设 B 的首地址对齐到 32 字节，固定 k=0，让 n 从 0 走到 15。分别算两种布局触及多少个不同的 32 字节区段，列出计算式。这里只计地址覆盖，不推断 GPU 实际事务数或性能。</li>
+<li>运行随题提供的单块 Triton 矩阵乘，补上对实际 c 的数值断言和最大误差打印，保留两种 K、两种布局的原始 TTIR 和 TTGIR 共 8 个文件。记录 GPU、驱动、版本、计算能力、缓存设置、网格与文件摘要。比较 K=35 的两种布局，用原文和行号追踪 B 地址、掩码、加载、循环携带的累加值和点积，并给出 TTGIR 的一个布局证据。若操作被改写，贴出实际替代链。K=32 复核整块数值。</li>
+<li>交脚本、命令、CPU 反例与修复日志、区段推导、GPU 日志与 IR 索引。保留首份产物，后续运行换新目录。缺 GPU 时可独立完成 CPU 与地址推导，另记受阻项。</li></ol><p class="rubric">两种步长、点积和尾块 7 分，CPU 反例和恢复 6 分，地址区段推导 4 分，GPU 数值和原始产物 6 分，跨阶段 IR 对照 7 分。</p><h4>独立起始代码</h4><p>CPU 路径只依赖 PyTorch。GPU 路径需 Ubuntu 上匹配的 CUDA 版 PyTorch 和 Triton。SK、SN 是编译期常量，K 是运行时参数。保存文件后另写索引，勿改原文件。</p><div class="snippet"><div class="file"><b>q2.py</b><button type="button" data-file="q2.py">保存代码</button></div><pre>import sys, os, platform, hashlib
+from pathlib import Path
+import torch
+torch.manual_seed(30)
+print("CPU", torch.__version__)
+def data(k):
+    gen = torch.Generator().manual_seed(3000+k)
+    a = torch.randint(-3,4,(16,k),generator=gen).half()
+    w = torch.randint(-3,4,(16,k),generator=gen).half()
+    return a, w, w.t(), w.t().contiguous()
+
+def cpu_test(k):
+    a, w, view, packed = data(k)
+    ref = torch.nn.functional.linear(a.float(), w.float())
+    print(k, view.stride(), packed.stride(), "ref", ref[0,0].item())
+    # TODO 从底层顺序读出元素，手算一个点积，制造并检测步长误用
+
+for k in (35,32):
+    cpu_test(k)
+if "--cpu" in sys.argv:
+    raise SystemExit
+
+import triton
+import triton.language as tl
+print(platform.python_version(), torch.version.cuda, triton.__version__,
+      torch.cuda.get_device_name(), torch.cuda.get_device_capability(),
+      os.getenv("TRITON_CACHE_DIR","default"))
+
+@triton.jit
+def mm(A, B, C, K, SK: tl.constexpr, SN: tl.constexpr):
+    r = tl.arange(0, 16)
+    acc = tl.zeros((16, 16), tl.float32)
+    for j in range(0, tl.cdiv(K, 16)):
+        k = j*16 + tl.arange(0, 16)
+        p = tl.load(A + r[:, None]*K + k[None, :],
+                    mask=k[None, :] &lt; K, other=0.)
+        q = tl.load(B + k[:, None]*SK + r[None, :]*SN,
+                    mask=k[:, None] &lt; K, other=0.)
+        acc = tl.dot(p, q, acc)
+    tl.store(C + r[:, None]*16 + r[None, :], acc)
+
+dest = Path(sys.argv[1] if len(sys.argv)&gt;1 else "ir-30")
+dest.mkdir(exist_ok=False)
+for K in (35,32):
+    a, w, _, _ = data(K)
+    ref = torch.nn.functional.linear(a.float(), w.float())
+    ga, gw = a.cuda(), w.cuda()
+    for name, b in [("view", gw.t()), ("packed", gw.t().contiguous())]:
+        c = torch.full((16,16), float("nan"), device="cuda")
+        sk, sn = b.stride()
+        kernel = mm[(1,)](ga, b, c, K, sk, sn, num_warps=1, num_stages=1)
+        torch.cuda.synchronize()
+        print(K, name, sk, sn, list(kernel.asm))
+        for stage in ("ttir","ttgir"):
+            raw = kernel.asm[stage].encode("utf-8")
+            f = dest / f"{name}-{K}.{stage}"
+            f.write_bytes(raw)
+            print(f, hashlib.sha256(raw).hexdigest())
+        # TODO 对照真实 c 和 ref，打印形状、最大绝对误差和断言结果</pre></div><h4>Ubuntu 复跑命令</h4><pre>python3 demo2.py
+python3 q2.py --cpu
+nvidia-smi
+TRITON_CACHE_DIR="$PWD/cache30" python3 q2.py ir-30
+grep -nE 'addptr|cmpi|load|dot|mma|scf\.|blocked|layout' ir-30/*</pre><div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div><label for="a2">提交源码、命令、实际输出与分析</label><textarea id="a2" readonly spellcheck="false" placeholder="开始计时后填写。可单独写明跳过或结项。"></textarea><p class="description"><a href="#top">返回目录</a>　·　<a href="#finish">保存与交卷</a></p></article>
+<aside class="lesson" id="learn3"><a class="top" href="#top">目录 ↑</a><p class="kicker">主卷 · 03</p><h2>用 C++ 找出中间值的最后一次使用</h2><p class="meta">19:50–21:00　学习与配置 25 分钟，正式答题 45 分钟</p>
+<div class="stage"><b>产生新值</b><span>→</span><b>记录峰值</b><span>→</span><b>释放到期值</b></div><p>解码层里，输入 x 在归一化后还会被残差加法读取。按执行顺序看见 x 第一次被读，就立刻把空间交给下一个值，会破坏后面的计算。今天先假定每个操作只产生一个新值，编号从 0 起，每个值只定义一次。</p>
+<p>某条指令可能读同一个输入两次。下面的示例按读取次数更新计数，看看读到第几个 0，值 0 才能释放。若采用最后使用位置，也可以把多次读取归到同一步。无论选哪种方法，同一份数据只占一份空间。</p>
+<p>本题先为结果申请独立空间，操作完成后才释放已不再需要的输入。假设某步开始前有 24 字节存活，新增 12 字节，随后释放 8 字节，那么执行中为 36，执行后为 28。峰值要在执行中观察。</p><h4>先运行小例子</h4><div class="snippet"><div class="file"><b>demo3.cpp</b><button type="button" data-file="demo3.cpp">保存代码</button></div><pre>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+int main() {
+    std::vector&lt;int&gt; inputs{0,1,0};
+    std::vector&lt;int&gt; count(2,0);
+    for (int id : inputs) ++count.at(id);
+    for (int id : inputs)
+        std::cout &lt;&lt; id &lt;&lt; " remaining " &lt;&lt; --count.at(id) &lt;&lt; '\n';
+}</pre></div><pre>g++ -std=c++17 -O2 -Wall -Wextra demo3.cpp -o demo3
+./demo3</pre><p>官方资料　<a target="_blank" rel="noopener noreferrer" href="https://mlir.llvm.org/docs/LangRef/">MLIR 的值与操作</a>　<a target="_blank" rel="noopener noreferrer" href="https://learn.microsoft.com/en-us/cpp/standard-library/vector-class?view=msvc-170">C++ vector</a></p></aside>
+<article id="q3" data-minutes="45"><p class="meta">主卷 · 03　/　25 分　/　限时 45 分钟</p><h3>用 C++ 找出中间值的最后一次使用</h3><ol><li>用 C++17 补 inspect。ops[i] 定义值 i，bytes 是正字节数，in 是所有输入编号。按数组顺序执行，不重排、无别名、不允许原地写。n 为操作数，1≤n≤200000，输入引用总数 E≤600000，单值最多 10⁹ 字节。outputs 是需保留到结束的互异编号，可为空。输入编号必须满足 0≤v&lt;i，输出编号必须在 [0,n) 内。任何非法编号抛 std::invalid_argument。</li>
+<li>返回 last、during、after 三个长度为 n 的数组。last[v] 是最后一个读取 v 的步骤下标。无使用者则取定义步骤，保留的输出统一取 n。during[i] 为新值分配后、释放前的总字节，after[i] 为当步完成并释放到期值后的总字节。peak 是 during 的最大值，first 是首次达到它的下标。时间 O(n+E)，使用 64 位字节计数。</li>
+<li>对 ffn 配 outputs={6}、ffn 配 {2,6}、edge 配 {3} 分别打印完整表和峰值信息。手推第一张表，写成独立期望并断言程序实际返回值。说明残差值、第二个保留输出、重复读取和没人读取的值怎样影响结果。比较两次 ffn 的峰值和最终常驻量。</li>
+<li>验证自引用、未来引用、负输入和越界输出都会被拒绝。再生成 200000 个节点的链，每个值 64 字节，除第一个外只读前一个，保留最后一个。先推导峰值、最早峰值下标和最终字节，再断言。交源码、编译与复跑命令、表格、异常结果和复杂度说明。</li></ol><p class="rubric">定义使用与合法性 6 分，存活区间和峰值 8 分，三组实测、独立手推与解释 7 分，长链及复杂度 4 分。</p><h4>独立起始代码</h4><p>只需标准库。各条指令按题设独占空间，不计权重、分配器缓存或其他工作区。这是给定模型下的字节统计，不能当作显存实测。</p><div class="snippet"><div class="file"><b>q3.cpp</b><button type="button" data-file="q3.cpp">保存代码</button></div><pre>#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;vector&gt;
+using I = std::int64_t;
+struct Op { I bytes; std::vector&lt;int&gt; in; };
+struct Stats {
+    std::vector&lt;int&gt; last;
+    std::vector&lt;I&gt; during, after;
+    I peak;
+    int first;
+};
+Stats inspect(const std::vector&lt;Op&gt;&amp; ops, const std::vector&lt;int&gt;&amp; outputs) {
+    (void)ops; (void)outputs;
+    // TODO 编号由数组下标给出
+    throw std::logic_error("TODO");
+}
+int main() {
+    // 0 输入，1 归一化，2 gate，3 up，4 门控，5 下投影，6 残差
+    std::vector&lt;Op&gt; ffn{{64,{}},{64,{0}},{128,{1}},{128,{1}},
+                        {128,{2,3}},{64,{4}},{64,{5,0}}};
+    std::vector&lt;Op&gt; edge{{8,{}},{12,{0,0}},{4,{}},{8,{1}}};
+    std::cout &lt;&lt; "cases " &lt;&lt; ffn.size() &lt;&lt; ' ' &lt;&lt; edge.size() &lt;&lt; '\n';
+    // TODO 调用 inspect，打印并断言；另测坏图和大输入
+}</pre></div><h4>Ubuntu 复跑命令</h4><pre>g++ -std=c++17 -O2 -Wall -Wextra demo3.cpp -o demo3
+./demo3
+g++ -std=c++17 -O2 -Wall -Wextra q3.cpp -o q3
+./q3</pre><div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div><label for="a3">提交源码、命令、实际输出与分析</label><textarea id="a3" readonly spellcheck="false" placeholder="开始计时后填写。可单独写明跳过或结项。"></textarea><p class="description"><a href="#top">返回目录</a>　·　<a href="#finish">保存与交卷</a></p></article>
+<aside class="lesson" id="learn4"><a class="top" href="#top">目录 ↑</a><p class="kicker">每日加题第 12 次 · C++ 算法与工程编程</p><h2>按字节预算管理编译缓存</h2><p class="meta">16:20–16:55　学习与配置 35 分钟　·　21:00–22:10　正式答题</p>
+<div class="stage"><b>查键</b><span>→</span><b>核算字节</b><span>→</span><b>更新顺序</b></div><p>服务按请求复用已编译的内核。每个内核占用的字节数不同，新产物可能要腾出多份旧产物的空间。请求在线到达，看不到未来。今天采用最近最少使用（LRU）规则。问题是怎样快速找到已有条目、更新先后顺序，并在空间不足时连续淘汰。</p>
+<p>设容量是 6，已有大小为 2 和 3 的两项，当前用了 5。如果大小为 4 的新项到达，必须至少腾出 3 字节。一次淘汰是否够用取决于最久没用的是哪一项。超过总容量的单个产物则直接旁路，避免清空本来可以命中的缓存。</p>
+<p>std::list 支持在同一链表内移动节点。若哈希表保存的是链表迭代器，移动单节点后仍能用原迭代器定位它。下面只演示移动。真正删除节点时，还要处理与它关联的索引。</p><h4>先运行小例子</h4><div class="snippet"><div class="file"><b>demo4.cpp</b><button type="button" data-file="demo4.cpp">保存代码</button></div><pre>#include &lt;iostream&gt;
+#include &lt;list&gt;
+#include &lt;unordered_map&gt;
+int main() {
+    std::list&lt;int&gt; order{7, 4, 2};
+    std::unordered_map&lt;int, std::list&lt;int&gt;::iterator&gt; pos;
+    for (auto it=order.begin(); it!=order.end(); ++it) pos.emplace(*it, it);
+    auto keep=pos.at(2);
+    order.splice(order.begin(), order, keep);
+    for (int key : order) std::cout &lt;&lt; key &lt;&lt; ' ';
+    std::cout &lt;&lt; "saved=" &lt;&lt; *keep &lt;&lt; '\n';
+}</pre></div><pre>g++ -std=c++17 -O2 -Wall -Wextra demo4.cpp -o demo4
+./demo4</pre><p>官方资料　<a target="_blank" rel="noopener noreferrer" href="https://learn.microsoft.com/en-us/cpp/standard-library/list-class?view=msvc-170">C++ list 与 splice</a>　<a target="_blank" rel="noopener noreferrer" href="https://learn.microsoft.com/en-us/cpp/standard-library/unordered-map-class?view=msvc-170">C++ unordered_map</a></p></aside>
+<article id="q4" data-minutes="70"><p class="meta">每日加题第 12 次 · C++ 算法与工程编程　/　100 分　/　限时 70 分钟</p><h3>按字节预算管理编译缓存</h3><ol><li>仅用 C++17 标准库完成一个在线 Cache。容量 C 在 [0,10¹²] 字节，最多 200000 次请求。每个请求给出非负 int 键和正字节数（≤10¹²），同一键大小恒定。初始为空。禁止预读后续请求决定淘汰顺序。</li>
+<li>实现 access 和 order。命中返回 H 并更新最近使用顺序，不改变总字节。未命中且 bytes&gt;C 时返回 B，不改变缓存内容和顺序。其余未命中返回 M，在装入前从最久未用的一端依次移除条目直到能装下。恰好装满合法。返回本次按先后淘汰的键及处理后的占用量。order() 按从最近到最久返回当前所有键。</li>
+<li>容量 10，按给定 trace 顺序运行。先手推 10 行期望，再逐步断言状态码、淘汰列表、字节数和完整顺序。另测容量 0、刚好装满、重复命中、旁路不改变顺序、一次淘汰多项和容量 5000000000 的大数情况。大数请求依次为 (1,3000000000)、(2,2000000000)、(3,4000000000)。</li>
+<li>只用 C++ 再写一个小规模线性查找的独立参考。std::mt19937 g(30) 初始化一次。跑 500 组，每组重置缓存，先以 g()%33 取容量，再生成 100 个键，每次 key=g()%21，bytes=1+key%11。逐事件比较全部字段和顺序。保留首个不一致的组号、步号、双方输出，全部一致时报告覆盖数量。</li>
+<li>容量 32768，按 i=0…199999 请求 (i%32768,1)。不逐次生成 order()，最后核对命中、装入、旁路、淘汰总数、最终占用和最近键。要求哈希平均情况下每次 access 的代价为 O(1+本次淘汰数)，order 为 O(当前条目数)。解释连续淘汰、容器迭代器有效性与空间界限。交完整 C++ 源码、命令和实测日志。</li></ol><p class="rubric">状态码、字节核算与旁路 20 分，顺序维护和连续淘汰 25 分，固定轨迹与边界 20 分，独立参考和随机对拍 20 分，规模测试与复杂度、迭代器说明 15 分。</p><h4>独立起始代码</h4><p>这一道加题独立计分。测试、输入生成和参考都只用 C++。缓存只记录键和大小，不实际分配数十亿字节。计时不设机器相关的运行速度门槛。</p><div class="snippet"><div class="file"><b>q4.cpp</b><button type="button" data-file="q4.cpp">保存代码</button></div><pre>#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;list&gt;
+#include &lt;random&gt;
+#include &lt;stdexcept&gt;
+#include &lt;unordered_map&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using I = std::int64_t;
+using Req = std::pair&lt;int,I&gt;;
+struct Event {
+    char status;               // H 命中，M 装入，B 旁路
+    std::vector&lt;int&gt; evicted;  // 按实际淘汰顺序
+    I used;
+};
+class Cache {
+    // TODO 自行选择状态，不要求可复制
+public:
+    explicit Cache(I capacity) { (void)capacity; }
+    Event access(int key, I bytes) {
+        (void)key; (void)bytes;
+        throw std::logic_error("TODO");
+    }
+    std::vector&lt;int&gt; order() const { return {}; } // 从最近到最久
+};
+int main() {
+    std::vector&lt;Req&gt; trace{{1,4},{2,3},{3,3},{1,4},{4,6},{5,11},
+                           {1,4},{5,11},{3,3},{3,3}};
+    std::cout &lt;&lt; "requests " &lt;&lt; trace.size() &lt;&lt; '\n';
+    // TODO 用容量 10 运行 trace，另写边界、对拍与规模测试
+}</pre></div><h4>Ubuntu 复跑命令</h4><pre>g++ -std=c++17 -O2 -Wall -Wextra demo4.cpp -o demo4
+./demo4
+g++ -std=c++17 -O2 -Wall -Wextra q4.cpp -o q4
+./q4</pre><div class="controls"><button type="button" class="timer">开始本题</button><span class="clock">用时 00:00</span></div><label for="a4">提交源码、命令、实际输出与分析</label><textarea id="a4" readonly spellcheck="false" placeholder="开始计时后填写。可单独写明跳过或结项。"></textarea><p class="description"><a href="#top">返回目录</a>　·　<a href="#finish">保存与交卷</a></p></article>
+<footer id="finish">
+<h2>保存与交卷</h2>
+<p>核查代码、终端输出和断言记录，分别填写两部分的学习和配置用时。两部分保存在同一个文件中。导出草稿可换设备续写。交卷时将只读的 <code>2026-12-30-交卷.html</code> 发回教学聊天。</p>
+<h3>主卷　/　100 分</h3>
+<div class="study-times">
+<label for="study-minutes">学习（分钟） <input id="study-minutes" type="number" min="0" step="1" placeholder="0"></label>
+<label for="setup-minutes">配置（分钟） <input id="setup-minutes" type="number" min="0" step="1" placeholder="0"></label>
+</div>
+<h3>每日加题　/　100 分</h3>
+<div class="study-times">
+<label for="extra-study">加题学习（分钟） <input id="extra-study" type="number" min="0" step="1" placeholder="0"></label>
+<label for="extra-setup">加题配置（分钟） <input id="extra-setup" type="number" min="0" step="1" placeholder="0"></label>
+</div>
+<p id="summary">主卷 0 / 3　·　加题 0 / 1</p>
+<div class="controls"><button type="button" class="secondary" id="draft">导出可续写草稿</button><button type="button" id="submit">导出交卷 HTML</button></div>
+<p id="message" role="status" class="description"></p>
+</footer>
+</main>
+<script type="application/json" id="sheet-data">null</script>
+<script>
+"use strict";
+(() => {
+  document.querySelectorAll("[data-file]").forEach(button => {
+    button.addEventListener("click", () => {
+      const code = button.closest(".snippet").querySelector("pre").textContent;
+      const url = URL.createObjectURL(new Blob([code + "\n"], { type: "text/plain;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = button.dataset.file;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    });
+  });
+  const storageKey = "ai-compiler-lab:worksheet:2026-12-30:v1";
+  const questions = Array.from(document.querySelectorAll("article[data-minutes]"));
+  const limits = questions.map(q => Number(q.dataset.minutes) * 60000);
+  const fields = questions.map(q => q.querySelector("textarea"));
+  const buttons = questions.map(q => q.querySelector("button.timer"));
+  const clocks = questions.map(q => q.querySelector(".clock"));
+  const summary = document.getElementById("summary");
+  const message = document.getElementById("message");
+  const minuteFields = ["study-minutes", "setup-minutes", "extra-study", "extra-setup"].map(id => document.getElementById(id));
+  const empty = () => ({
+    kind: "draft", id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+    extraMinutes: ["", "", "", ""], updated: Date.now(), active: -1, startedAt: 0,
+    times: questions.map(() => 0), answers: questions.map(() => "")
+  });
+  function parse(text) {
+    try {
+      const s = JSON.parse(text);
+      if (!s || !["draft","submission"].includes(s.kind) || typeof s.id !== "string") return null;
+      if (!Number.isFinite(s.updated) || !Number.isInteger(s.active) || s.active < -1 || s.active >= questions.length || !Number.isFinite(s.startedAt)) return null;
+      if (!Array.isArray(s.times) || s.times.length !== questions.length || !s.times.every(t => Number.isFinite(t) && t >= 0)) return null;
+      if (!Array.isArray(s.answers) || s.answers.length !== questions.length || !s.answers.every(a => typeof a === "string")) return null;
+      if (!Array.isArray(s.extraMinutes) || s.extraMinutes.length !== 4 || !s.extraMinutes.every(m => typeof m === 'string' && /^\d*$/.test(m))) return null;
+      return s;
+    } catch { return null; }
+  }
+  const embedded = parse(document.getElementById("sheet-data").textContent);
+  let saved = null;
+  let canStore = true;
+  try { saved = parse(localStorage.getItem(storageKey)); } catch { canStore = false; }
+  const savedIsNewer = saved && saved.kind === "draft" && (!embedded || (saved.id === embedded.id && saved.updated > embedded.updated));
+  const state = embedded?.kind === "submission" ? embedded : (savedIsNewer ? saved : embedded || empty());
+  const submitted = state.kind === "submission";
+  minuteFields.forEach((field, i) => {
+    field.value = state.extraMinutes[i];
+    field.readOnly = submitted;
+    field.addEventListener("input", () => {
+      if (submitted || !field.checkValidity()) return;
+      state.extraMinutes[i] = field.value === "" ? "" : String(Number(field.value));
+      storeDraft();
+    });
+  });
+  const pad = n => String(n).padStart(2, "0");
+  function duration(ms) {
+    const sec = Math.floor(ms / 1000);
+    return pad(Math.floor(sec / 60)) + ":" + pad(sec % 60);
+  }
+  function elapsed(i, now) {
+    return state.times[i] + (state.active === i ? Math.max(0, now - state.startedAt) : 0);
+  }
+  function pause(now) {
+    if (state.active >= 0) state.times[state.active] = elapsed(state.active, now);
+    state.active = -1;
+    state.startedAt = 0;
+  }
+  function storeDraft() {
+    state.updated = Date.now();
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      canStore = true;
+    } catch { canStore = false; }
+    message.textContent = canStore ? "草稿已保存在本浏览器。换设备前可导出草稿。" : "浏览器暂时无法保存草稿，请使用“导出可续写草稿”备份。";
+  }
+  function render() {
+    const now = Date.now();
+    const times = [0, 0], counts = [0, 0];
+    questions.forEach((q, i) => {
+      const ms = elapsed(i, now);
+      const group = i === questions.length - 1 ? 1 : 0;
+      times[group] += ms;
+      if (state.answers[i].trim()) counts[group]++;
+      fields[i].readOnly = submitted || state.active !== i;
+      buttons[i].hidden = submitted;
+      buttons[i].textContent = state.active === i ? "暂停本题" : state.times[i] ? "继续本题" : "开始本题";
+      const late = ms > limits[i];
+      clocks[i].textContent = "用时 " + duration(ms) + (late ? " · 超时 " + duration(ms - limits[i]) : " · 剩余 " + duration(limits[i] - ms));
+      clocks[i].classList.toggle("late", late);
+    });
+    summary.textContent = (submitted ? "交卷记录 · " : "") + "主卷已填写 " + counts[0] + " / 3 题 · 答题用时 " + duration(times[0])
+      + "\n加题已填写 " + counts[1] + " / 1 题 · 答题用时 " + duration(times[1]);
+    if (submitted) summary.textContent += " · 提交时间 " + new Date(state.updated).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false }) + "（东八区）";
+  }
+  questions.forEach((q, i) => {
+    fields[i].value = state.answers[i];
+    buttons[i].addEventListener("click", () => {
+      if (submitted) return;
+      const now = Date.now();
+      const switching = state.active !== i;
+      pause(now);
+      if (switching) { state.active = i; state.startedAt = now; }
+      storeDraft();
+      render();
+      if (switching) fields[i].focus();
+    });
+    fields[i].addEventListener("input", () => {
+      if (submitted || state.active !== i) return;
+      state.answers[i] = fields[i].value;
+      storeDraft();
+      render();
+    });
+  });
+  function exportFile(kind) {
+    if (submitted) return;
+    pause(Date.now());
+    storeDraft();
+    render();
+    for (const field of minuteFields) if (!field.reportValidity()) return;
+    const copy = { ...state, kind };
+    const root = document.documentElement.cloneNode(true);
+    root.querySelector("#sheet-data").textContent = JSON.stringify(copy)
+      .replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
+    root.querySelectorAll(".study-times input").forEach((field, i) => {
+      field.setAttribute("value", state.extraMinutes[i]);
+    });
+    root.querySelectorAll("textarea").forEach((field, i) => {
+      field.textContent = state.answers[i];
+      field.readOnly = true;
+    });
+    const blob = new Blob(["<!doctype html>\n", root.outerHTML], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "2026-12-30-" + (kind === "submission" ? "交卷" : "草稿") + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    message.textContent = kind === "submission" ? "已生成只读交卷文件。请把下载的 HTML 发给导师批改。" : "已生成可续写草稿，重新打开可继续答题。";
+  }
+  document.getElementById("draft").addEventListener("click", () => exportFile("draft"));
+  document.getElementById("submit").addEventListener("click", () => exportFile("submission"));
+  if (submitted) {
+    document.getElementById("draft").hidden = true;
+    document.getElementById("submit").hidden = true;
+    message.textContent = "这是一份只读交卷记录，可直接交给导师批改。";
+  } else if (!canStore) {
+    message.textContent = "本浏览器未开放草稿存储，请使用导出草稿备份。";
+  } else if (savedIsNewer || embedded) {
+    message.textContent = "已恢复草稿。";
+  }
+  render();
+  if (!submitted) setInterval(render, 1000);
+})();
+</script>
+</body>
+</html>
